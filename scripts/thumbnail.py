@@ -447,15 +447,20 @@ def group_polylines(group: ET.Element, matrix: Matrix) -> list[Polyline]:
 
 
 def page_mm(page: dict) -> tuple[float, float]:
-    """The page template.json asks for, width and height in mm, orientation applied."""
+    """The page template.json asks for, width and height in mm, orientation applied. As in the
+    app, a custom size is taken in portrait, then turned by the orientation, or, without one,
+    left as given."""
     size = page.get("size")
+    orientation = page.get("orientation")
     if isinstance(size, list) and len(size) == 2 and all(isinstance(v, (int, float)) and v > 0 for v in size):
-        w, h = float(size[0]), float(size[1])
+        w, h = sorted((float(size[0]), float(size[1])))
+        if orientation is None:
+            orientation = "landscape" if size[0] > size[1] else "portrait"
     elif size in PAGES:
         w, h = PAGES[size]
     else:
         raise Error(f"page size {size!r} is not one of {', '.join(PAGES)} or [width, height] in mm")
-    return (h, w) if page.get("orientation") == "landscape" else (w, h)
+    return (h, w) if orientation == "landscape" else (w, h)
 
 
 def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]], float, float]:

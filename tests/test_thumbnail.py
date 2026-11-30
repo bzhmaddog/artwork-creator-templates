@@ -111,7 +111,10 @@ class UnitsTest(unittest.TestCase):
     def test_pages(self):
         self.assertEqual(thumbnail.page_mm({"size": "A4", "orientation": "landscape"}), (297, 210))
         self.assertEqual(thumbnail.page_mm({"size": "A4", "orientation": "portrait"}), (210, 297))
-        self.assertEqual(thumbnail.page_mm({"size": [100, 50], "orientation": "landscape"}), (50, 100))
+        self.assertEqual(thumbnail.page_mm({"size": [100, 50], "orientation": "landscape"}), (100, 50))
+        self.assertEqual(thumbnail.page_mm({"size": [50, 100], "orientation": "landscape"}), (100, 50))
+        self.assertEqual(thumbnail.page_mm({"size": [100, 50], "orientation": "portrait"}), (50, 100))
+        self.assertEqual(thumbnail.page_mm({"size": [100, 50]}), (100, 50))
         with self.assertRaises(thumbnail.Error):
             thumbnail.page_mm({"size": "B5"})
 

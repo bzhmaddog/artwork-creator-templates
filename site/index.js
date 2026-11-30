@@ -162,7 +162,12 @@ function showList() {
 
 // The template the address names (#<id>), else the list.
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  let id = "";
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    // A malformed address: show the list.
+  }
   const t = id && templates.find((x) => x.id === id);
   if (t) showDetail(t);
   else showList();

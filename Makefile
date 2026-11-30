@@ -95,6 +95,7 @@ serve:
 tag:
 	@test -n "$(TEMPLATE)" || { echo 'usage: make tag TEMPLATE=<folder in templates/> MSG="<changes>"'; exit 1; }
 	@test -n "$(MSG)" || { echo 'MSG="<changes>" is needed: it becomes the version'"'"'s changes'; exit 1; }
+	@test -z "$$(git status --porcelain -- templates/$(TEMPLATE))" || { echo 'templates/$(TEMPLATE) has uncommitted changes: commit them first, the tag is made on HEAD'; exit 1; }
 	@git fetch --tags --quiet origin || { echo "Couldn't fetch the tags from origin: they are needed to tag"; exit 1; }
 	@$(INDEX) validate
 	@version=$$($(INDEX) version $(TEMPLATE)) && tag="$(TEMPLATE)-$$version" && \

@@ -112,6 +112,23 @@ class ReadTemplateTest(RepoTestCase):
         self.assert_problem(self.add_template(reference={"file": "ref.png"}), "is not in the folder")
         self.assert_problem(self.add_template("b", reference={"file": "../ref.png"}), "reference.file must be")
 
+    def test_the_reference_cant_be_one_of_the_templates_own_files(self):
+        for i, name in enumerate(("template.json", "template.svg", "thumbnail.jpg", "README.md")):
+            folder = self.add_template(f"t{i}", reference={"file": name})
+            if not (folder / name).exists():
+                (folder / name).write_text("x")
+            self.assert_problem(folder, "one of the template's own files")
+
+    def test_name_and_vendor_are_one_line(self):
+        self.assert_problem(self.add_template(name="Pad\nid=other"), "name must be one line")
+        self.assert_problem(self.add_template("b", vendor="Acme\r"), "vendor must be one line")
+
+    def test_a_custom_page_size_within_the_apps_range(self):
+        template_index.read_template(self.add_template(page={"size": [20, 1500], "orientation": "portrait"}))
+        for i, size in enumerate(([19, 100], [100, 1501])):
+            folder = self.add_template(f"t{i}", page={"size": size, "orientation": "portrait"})
+            self.assert_problem(folder, "must be 20 to 1500 mm")
+
     def test_symlinks_are_refused(self):
         outside = self.root / "secret.png"
         outside.write_bytes(b"x")
@@ -367,6 +384,21 @@ class ChangedSinceReleaseTest(RepoTestCase):
             template_index.cmd_validate(args())
         self.assertIn("changed since its release acme-pad-1.0", out.getvalue())
 
+    def test_an_untracked_file_counts(self):
+        (self.folder / "README.md").write_text("x")
+        self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
+
+    def test_a_git_error_isnt_unchanged(self):
+        failed = subprocess.CompletedProcess([], 128, b"", b"bad object")
+        real = subprocess.run
+
+        def run(cmd, **kw):
+            return failed if cmd[1] == "diff" else real(cmd, **kw)
+
+        with mock.patch.object(template_index.subprocess, "run", side_effect=run), \
+             self.assertRaises(template_index.Error):  # fmt: skip
+            template_index.changed_since_release("acme-pad", "1.0")
+
     def test_without_the_tag_nothing_is_known(self):
         self.git("tag", "-d", "acme-pad-1.0")
         self.assertIsNone(template_index.changed_since_release("acme-pad", "1.0"))
@@ -439,6 +471,17 @@ class PreviewTest(RepoTestCase):
         self.assertEqual((out / v["thumbnail"]["url"]).read_bytes(), FAKE_JPEG)
         self.assertTrue(zipfile.is_zipfile(out / v["file"]["url"]))
         self.assertTrue((out / "index.html").is_file())
+
+    def test_a_template_that_cant_be_drawn_is_skipped(self):
+        self.add_template()
+        self.add_template("bad", svg=SVG.replace('r="12"', 'r="12mm"'))
+        self.write("site/index.html", "<html></html>")
+        out = self.root / "preview"
+        with mock.patch.object(template_index, "SITE", self.root / "site"):
+            _, log = quiet(template_index.cmd_preview, args(out=str(out)))
+        self.assertIn("skipped bad: can't draw its thumbnail", log)
+        index = json.loads((out / "templates.json").read_text())
+        self.assertEqual([t["id"] for t in index["templates"]], ["acme-pad"])
 
 
 class ServeTest(unittest.TestCase):

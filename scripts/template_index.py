@@ -77,6 +77,8 @@ RELEASE_ASSET_RE = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/dow
 KINDS = ("outline", "holes")
 PAGE_SIZES = ("A5", "A4", "A3", "A2", "Letter", "Legal", "Tabloid")
 ORIENTATIONS = ("landscape", "portrait")
+# The custom page sizes the app accepts, in mm (CUSTOM_PAGE_RANGE_MM in the app).
+CUSTOM_PAGE_MIN_MM, CUSTOM_PAGE_MAX_MM = 20, 1500
 # template.json's fields copied into the template's entry in the index.
 DETAILS = ("name", "vendor", "description")
 # A version's files in the index, and their names on the release.
@@ -109,8 +111,10 @@ def config_errors(config, svg_groups, folder):
     for k in ("vendor", "description"):
         if k in config and not is_text(config[k]):
             errors.append(f"{k} must be a non-empty string")
-    if is_text(config.get("description")) and "\n" in config["description"]:
-        errors.append("description must be one line")
+    # One line each: they go into the index, the page and the Release workflow's outputs.
+    for k in DETAILS:
+        if is_text(config.get(k)) and ("\n" in config[k] or "\r" in config[k]):
+            errors.append(f"{k} must be one line")
     page = config.get("page")
     if not isinstance(page, dict):
         errors.append('page is missing, e.g. {"size": "A4", "orientation": "landscape"}')
@@ -123,6 +127,9 @@ def config_errors(config, svg_groups, folder):
         )
         if size not in PAGE_SIZES and not custom:
             errors.append(f"page size {size!r} is not one of {', '.join(PAGE_SIZES)} or [width, height] in mm")
+        elif isinstance(size, list) and not all(CUSTOM_PAGE_MIN_MM <= v <= CUSTOM_PAGE_MAX_MM for v in size):
+            limits = f"{CUSTOM_PAGE_MIN_MM} to {CUSTOM_PAGE_MAX_MM} mm"
+            errors.append(f"page size {size!r}: width and height must be {limits}")
         if page.get("orientation") not in ORIENTATIONS:
             errors.append(f"page orientation {page.get('orientation')!r} is not {' or '.join(ORIENTATIONS)}")
     elements = config.get("elements")
@@ -157,6 +164,8 @@ def config_errors(config, svg_groups, folder):
         name = reference.get("file") if isinstance(reference, dict) else None
         if not isinstance(name, str) or not name.strip() or Path(name).name != name or name.startswith("."):
             errors.append("reference.file must be the name of a file in the template's folder")
+        elif name in (CONFIG, DRAWING, THUMBNAIL, README):
+            errors.append(f"reference.file can't be {name}, one of the template's own files")
         elif not (folder / name).is_file():
             errors.append(f"reference.file {name!r} is not in the folder")
     texts = config.get("texts")
@@ -273,7 +282,10 @@ def zip_bytes(t, thumbnail):
 def draw_thumbnail(folder):
     import thumbnail
 
-    return thumbnail.draw(folder)
+    try:
+        return thumbnail.draw(folder)
+    except (thumbnail.Error, ValueError, ET.ParseError) as e:
+        raise Error(f"{Path(folder).name}: can't draw its thumbnail: {e}") from e
 
 
 def release_files(t):
@@ -455,17 +467,25 @@ def cmd_pull_request(args):
 
 def changed_since_release(template_id, version):
     """Whether templates/<id> differs from its release <id>-<version> (its tag), the
-    working tree included; None when the tag isn't there to compare with (a clone
-    without tags)."""
+    working tree and its untracked files included; None when the tag isn't there to compare
+    with (a clone without tags)."""
     tag = f"{template_id}-{version}"
     found = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}"],
                            cwd=ROOT, capture_output=True, check=False)  # fmt: skip
     if found.returncode != 0:
         return None
     path = f"templates/{template_id}"
-    diff = subprocess.run(["git", "diff", "--quiet", tag, "--", path, f":(exclude){path}/{THUMBNAIL}"],
-                          cwd=ROOT, capture_output=True, check=False)  # fmt: skip
-    return diff.returncode == 1
+    pathspec = ["--", path, f":(exclude){path}/{THUMBNAIL}"]
+    diff = subprocess.run(["git", "diff", "--quiet", tag, *pathspec], cwd=ROOT, capture_output=True, check=False)
+    if diff.returncode not in (0, 1):
+        raise Error(f"git diff {tag} failed (exit {diff.returncode}): {diff.stderr.decode(errors='replace').strip()}")
+    if diff.returncode == 1:
+        return True
+    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", *pathspec],
+                               cwd=ROOT, capture_output=True, check=False)  # fmt: skip
+    if untracked.returncode != 0:
+        raise Error(f"git ls-files failed (exit {untracked.returncode})")
+    return bool(untracked.stdout.strip())
 
 
 def asset_errors(where, tag, f):
@@ -609,10 +629,10 @@ def cmd_preview(args):
     for folder in template_dirs():
         try:
             t = read_template(folder)
+            files = release_files(t)
         except Error as e:
             print(f"skipped {e}", file=sys.stderr)
             continue
-        files = release_files(t)
         refs = {}
         for key, name, path in (
             ("thumbnail", THUMBNAIL, thumbnail_path(t["id"], t["version"])),
