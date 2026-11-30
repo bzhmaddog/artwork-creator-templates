@@ -1,6 +1,7 @@
 # Built by make serve (the preview site) and by the workflows (dist/), never committed.
 _site/
 dist/
+coverage/
 .tools/
 
 # Python

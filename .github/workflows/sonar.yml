@@ -1,0 +1,50 @@
+# SonarQube Cloud analysis with the scripts' test coverage, on every push to main and every
+# pull request. Settings in sonar-project.properties. Needs the SONAR_TOKEN repository
+# secret, and Automatic Analysis turned off in the SonarQube Cloud project.
+name: Sonar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    # Pull requests from forks get no secrets, so there is no SONAR_TOKEN to scan with.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # the history, for new-code detection and blame; the tags, for the tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --require-hashes --only-binary ':all:' -r requirements-dev.txt
+      - name: Coverage
+        run: make coverage PYTHON=python3
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: python3 -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Cache SonarQube packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube Scan
+        if: ${{ !cancelled() }}
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

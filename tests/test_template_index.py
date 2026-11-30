@@ -349,6 +349,8 @@ class ChangedSinceReleaseTest(RepoTestCase):
     def test_without_the_tag_nothing_is_known(self):
         self.git("tag", "-d", "acme-pad-1.0")
         self.assertIsNone(template_index.changed_since_release("acme-pad", "1.0"))
+        _, out = quiet(template_index.cmd_validate, args())
+        self.assertIn("::warning::acme-pad: no tag acme-pad-1.0 here", out)
 
 
 class DownloadTest(RepoTestCase):

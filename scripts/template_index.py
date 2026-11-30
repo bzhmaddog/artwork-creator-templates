@@ -528,7 +528,11 @@ def folder_errors(t, entry):
         for k in DETAILS
         if t["config"].get(k) != entry.get(k)
     ]
-    if changed_since_release(tid, version):
+    changed = changed_since_release(tid, version)
+    if changed is None:
+        print(f"::warning::{tid}: no tag {tid}-{version} here, so its files weren't compared with its release "
+              "(git fetch --tags)")  # fmt: skip
+    elif changed:
         errors.append(f"{tid}: changed since its release {tid}-{version}: raise its version in {CONFIG}")
     return errors
 

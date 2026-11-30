@@ -1,0 +1,20 @@
+# Coverage of the scripts (make coverage; coverage.py from requirements-dev.txt), measured
+# while tests/ runs, including what the tests run as subprocesses.
+[run]
+branch = True
+source =
+    scripts
+patch = subprocess
+data_file = coverage/.coverage
+
+[report]
+show_missing = True
+skip_empty = True
+exclude_also =
+    if __name__ == .__main__.:
+
+[html]
+directory = coverage/html
+
+[xml]
+output = coverage/python.xml

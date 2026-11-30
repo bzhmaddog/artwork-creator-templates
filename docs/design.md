@@ -30,6 +30,7 @@ Makefile                 make check, make serve, make tag, make release
   ci.yml                 validate, lint and test on every push and pull request
   release.yml            on a tag: zip, release, index pull request
   pages.yml              publishes templates.json and a browse page
+  sonar.yml              SonarQube Cloud analysis, with the scripts' test coverage
 site/                    the browse page (like the plugins repository's)
 LICENSE
 ```
@@ -118,8 +119,11 @@ checks every template folder and the index:
 - `templates.json`: format 1, ids, versions, dates, `latest`, and every file a release
   asset of its version's tag, with a SHA-256 and a size.
 - A template at its latest released version has the same name, vendor and description as
-  the index, and the same files as its release's tag (`git diff` against the tag; skipped
-  when the clone has no tags, so the workflows fetch them).
+  the index, and the same files as its release's tag (`git diff` against the tag). Without
+  the tag there is nothing to compare with, so `validate` warns, `make validate` and
+  `make check` fetch the tags first (keeping the local ones, with a warning, when offline),
+  `make tag` and `make release` refuse to go on without fetching them, and the workflows
+  check out with every tag.
 
 The geometry (one closed outline, holes inside it and apart from each other, everything on
 the page) is the app's template check (`src/template/check.rs` in the app), not ported: open

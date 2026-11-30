@@ -5,9 +5,12 @@
 # Common targets:
 #   make install      a .venv with requirements-dev.txt (Pillow, ruff, mypy)
 #   make check        everything CI checks: validate, lint, test
-#   make validate     check every template and templates.json, and that the scripts compile
+#   make validate     fetch the release tags, then check every template and templates.json,
+#                     and that the scripts compile
 #   make lint         ruff, ruff format --check, mypy
 #   make test         the scripts' tests (tests/)
+#   make coverage     the tests with coverage: coverage/python.xml (for SonarQube Cloud) and
+#                     coverage/html/
 #   make fmt          format the Python code
 #   make thumbnail TEMPLATE=cosmox-t16
 #                     draw a template's thumbnail into dist/, as a release does
@@ -23,12 +26,13 @@
 PYTHON  ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 INDEX   := $(PYTHON) scripts/template_index.py
 RUFF    ?= $(PYTHON) -m ruff
+COVERAGE ?= $(PYTHON) -m coverage
 MYPY    ?= $(PYTHON) -m mypy
 BOOTSTRAP_PYTHON ?= python3
 SERVE_PORT ?= 8766
 PREVIEW := _site
 
-.PHONY: install lock check validate lint test fmt thumbnail serve tag release clean
+.PHONY: install lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release clean
 
 install:
 	@$(BOOTSTRAP_PYTHON) -c 'import sys; sys.exit(sys.version_info < (3, 11))' || \
@@ -46,7 +50,13 @@ lock:
 
 check: validate lint test
 
-validate:
+# The release tags, which validate compares each released template with: without them, a
+# released template changed without a new version goes unnoticed. Offline, the tags already
+# here are used, with a warning.
+fetch-tags:
+	@git fetch --tags --quiet origin || echo "warning: couldn't fetch the tags from origin; validate uses the local ones"
+
+validate: fetch-tags
 	$(INDEX) validate
 	$(PYTHON) -m py_compile scripts/*.py tests/*.py
 
@@ -57,6 +67,15 @@ lint:
 
 test:
 	$(PYTHON) -m unittest discover -s tests -t .
+
+# Settings in .coveragerc. The report comes last, so the files are written even if it fails.
+coverage:
+	$(COVERAGE) erase
+	$(COVERAGE) run -m unittest discover -s tests -t .
+	$(COVERAGE) combine -q
+	$(COVERAGE) html
+	$(COVERAGE) xml
+	$(COVERAGE) report
 
 fmt:
 	$(RUFF) check --fix .
@@ -76,6 +95,7 @@ serve:
 tag:
 	@test -n "$(TEMPLATE)" || { echo 'usage: make tag TEMPLATE=<folder in templates/> MSG="<changes>"'; exit 1; }
 	@test -n "$(MSG)" || { echo 'MSG="<changes>" is needed: it becomes the version'"'"'s changes'; exit 1; }
+	@git fetch --tags --quiet origin || { echo "Couldn't fetch the tags from origin: they are needed to tag"; exit 1; }
 	@$(INDEX) validate
 	@version=$$($(INDEX) version $(TEMPLATE)) && tag="$(TEMPLATE)-$$version" && \
 	  $(INDEX) resolve "$$tag" >/dev/null && \
@@ -88,4 +108,4 @@ release: tag
 	git push origin "$(TEMPLATE)-$$($(INDEX) version $(TEMPLATE))"
 
 clean:
-	rm -rf $(PREVIEW) dist
+	rm -rf $(PREVIEW) dist coverage

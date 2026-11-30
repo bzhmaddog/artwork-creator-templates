@@ -41,6 +41,7 @@ added by hand.
 ```sh
 make install    # .venv with Pillow, ruff and mypy (Python 3.11+)
 make check      # validate, lint, test: what CI runs
+make coverage   # the tests with coverage, into coverage/ (what SonarQube Cloud gets)
 make serve      # the site with the working tree's templates, at http://127.0.0.1:8766/
 make thumbnail TEMPLATE=cosmox-t16   # draw a thumbnail into dist/
 ```
