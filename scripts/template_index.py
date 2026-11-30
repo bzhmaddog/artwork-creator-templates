@@ -70,6 +70,7 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-\d+\.\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+GITHUB = "https://github.com/"
 KINDS = ("outline", "holes")
 PAGE_SIZES = ("A5", "A4", "A3", "A2", "Letter", "Legal", "Tabloid")
 ORIENTATIONS = ("landscape", "portrait")
@@ -333,7 +334,10 @@ def cmd_prepare(args):
 
 def download(url, size, digest):
     """The bytes at url, checked against their size and SHA-256; retried, as a release's
-    files may take a moment to be served."""
+    files may take a moment to be served. Only GitHub is asked: the index's files are all
+    release assets (validate checks it)."""
+    if not url.startswith(GITHUB):
+        raise Error(f"{url}: not on {GITHUB}")
     for attempt in range(6):
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
@@ -565,7 +569,10 @@ def cmd_version(args):
 
 
 def thumbnail_path(template_id, version):
-    """Where the site serves a version's thumbnail (site/index.js looks for it there)."""
+    """Where the site serves a version's thumbnail (site/index.js looks for it there). The id
+    and version come from the index: checked here, so the path stays inside thumbnails/."""
+    if not ID_RE.match(template_id) or not VERSION_RE.match(version):
+        raise Error(f"{template_id!r} {version!r}: not a template id and version")
     return Path("thumbnails") / f"{template_id}-{version}.jpg"
 
 

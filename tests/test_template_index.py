@@ -180,7 +180,9 @@ class BuildTest(RepoTestCase):
 
     def test_the_same_template_makes_the_same_zip(self):
         t = template_index.read_template(self.add_template())
-        self.assertEqual(template_index.zip_bytes(t, FAKE_JPEG), template_index.zip_bytes(t, FAKE_JPEG))
+        first = template_index.zip_bytes(t, FAKE_JPEG)
+        second = template_index.zip_bytes(t, FAKE_JPEG)
+        self.assertEqual(first, second)
 
     def test_build_then_prepare(self):
         self.add_template()
@@ -363,9 +365,20 @@ class DownloadTest(RepoTestCase):
         data = b"thumbnail"
         digest = hashlib.sha256(data).hexdigest()
         with mock.patch("urllib.request.urlopen", return_value=self.response(data)):
-            self.assertEqual(template_index.download("https://x/t.jpg", len(data), digest), data)
+            self.assertEqual(template_index.download("https://github.com/o/r/t.jpg", len(data), digest), data)
             with self.assertRaisesRegex(template_index.Error, "does not match"):
-                template_index.download("https://x/t.jpg", len(data), "0" * 64)
+                template_index.download("https://github.com/o/r/t.jpg", len(data), "0" * 64)
+
+    def test_only_github_is_asked(self):
+        with mock.patch("urllib.request.urlopen") as urlopen, self.assertRaisesRegex(template_index.Error, "not on"):
+            template_index.download("https://example.com/t.jpg", 1, "0" * 64)
+        urlopen.assert_not_called()
+
+    def test_a_thumbnail_stays_in_thumbnails(self):
+        with self.assertRaisesRegex(template_index.Error, "not a template id"):
+            template_index.thumbnail_path("../x", "1.0")
+        with self.assertRaisesRegex(template_index.Error, "not a template id"):
+            template_index.thumbnail_path("acme-pad", "1.0/../../x")
 
     def test_site_assets_writes_every_versions_thumbnail(self):
         data = b"thumbnail"
