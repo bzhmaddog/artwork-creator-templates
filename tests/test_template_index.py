@@ -23,6 +23,9 @@ from tests.repo import SVG, RepoTestCase, index_entry, release_version
 FAKE_JPEG = b"\xff\xd8 a thumbnail \xff\xd9"
 
 
+ASSET_URL = "https://github.com/o/r/releases/download/acme-pad-1.0/t.jpg"
+
+
 def args(**kw):
     return argparse.Namespace(**kw)
 
@@ -381,13 +384,21 @@ class DownloadTest(RepoTestCase):
         data = b"thumbnail"
         digest = hashlib.sha256(data).hexdigest()
         with mock.patch("urllib.request.urlopen", return_value=self.response(data)):
-            self.assertEqual(template_index.download("https://github.com/o/r/t.jpg", len(data), digest), data)
+            self.assertEqual(template_index.download(ASSET_URL, len(data), digest), data)
             with self.assertRaisesRegex(template_index.Error, "does not match"):
-                template_index.download("https://github.com/o/r/t.jpg", len(data), "0" * 64)
+                template_index.download(ASSET_URL, len(data), "0" * 64)
 
-    def test_only_github_is_asked(self):
-        with mock.patch("urllib.request.urlopen") as urlopen, self.assertRaisesRegex(template_index.Error, "not on"):
-            template_index.download("https://example.com/t.jpg", 1, "0" * 64)
+    def test_only_release_assets_are_asked_for(self):
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            for url in (
+                "https://example.com/o/r/releases/download/acme-pad-1.0/t.jpg",
+                "https://github.com/o/r/issues/1",
+                "https://github.com/o/r/releases/download/acme-pad-1.0/../../../x",
+                "https://github.com/o/r/releases/download/acme-pad-1.0/t.jpg?x=1",
+                "https://github.com/../r/releases/download/acme-pad-1.0/t.jpg",
+            ):
+                with self.subTest(url=url), self.assertRaisesRegex(template_index.Error, "not a GitHub release asset"):
+                    template_index.download(url, 1, "0" * 64)
         urlopen.assert_not_called()
 
     def test_a_thumbnail_stays_in_thumbnails(self):

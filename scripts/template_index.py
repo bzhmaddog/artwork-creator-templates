@@ -71,6 +71,12 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 GITHUB = "https://github.com/"
+# A file of a GitHub Release: owner/repository/releases/download/<id>-<x.y>/<file>, nothing
+# else (no "..", no query), so a download never leaves the repositories' release assets.
+RELEASE_ASSET_RE = re.compile(
+    r"https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+/releases/download/"
+    r"[a-z0-9]+(?:-[a-z0-9]+)*-\d+\.\d+/[A-Za-z0-9_-][A-Za-z0-9_.-]*"
+)
 KINDS = ("outline", "holes")
 PAGE_SIZES = ("A5", "A4", "A3", "A2", "Letter", "Legal", "Tabloid")
 ORIENTATIONS = ("landscape", "portrait")
@@ -339,10 +345,10 @@ def cmd_prepare(args):
 
 def download(url, size, digest):
     """The bytes at url, checked against their size and SHA-256; retried, as a release's
-    files may take a moment to be served. Only GitHub is asked: the index's files are all
-    release assets (validate checks it)."""
-    if not url.startswith(GITHUB):
-        raise Error(f"{url}: not on {GITHUB}")
+    files may take a moment to be served. Only a GitHub release asset is asked for: the
+    index's files are all release assets (validate checks it)."""
+    if not RELEASE_ASSET_RE.fullmatch(url) or "/../" in url or "/./" in url:
+        raise Error(f"{url}: not a GitHub release asset")
     for attempt in range(6):
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
