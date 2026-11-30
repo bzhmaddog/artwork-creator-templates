@@ -173,6 +173,11 @@ def read_template(folder):
     files it is made of, which its zip holds)}. Raises Error listing every problem."""
     folder = Path(folder)
     name = folder.name
+    # Before anything is read: a symlink would make a release read, and publish in its zip,
+    # whatever it points to (another file of the runner, its environment in /proc).
+    links = [p.name for p in (folder, *folder.iterdir()) if p.is_symlink()]
+    if links:
+        raise Error(f"{name}: symlinks are not allowed in a template: {', '.join(links)}")
     errors = []
     if not ID_RE.match(name):
         errors.append("its folder name is not an id: lowercase letters, digits and single hyphens")

@@ -109,6 +109,22 @@ class ReadTemplateTest(RepoTestCase):
         self.assert_problem(self.add_template(reference={"file": "ref.png"}), "is not in the folder")
         self.assert_problem(self.add_template("b", reference={"file": "../ref.png"}), "reference.file must be")
 
+    def test_symlinks_are_refused(self):
+        outside = self.root / "secret.png"
+        outside.write_bytes(b"x")
+        folder = self.add_template(reference={"file": "ref.png"})
+        (folder / "ref.png").symlink_to(outside)
+        self.assert_problem(folder, "symlinks are not allowed in a template: ref.png")
+        folder = self.add_template("b", svg=None)
+        (folder / "template.svg").symlink_to(self.add_template("c") / "template.svg")
+        self.assert_problem(folder, "symlinks are not allowed in a template: template.svg")
+        folder = self.add_template("d")
+        (folder / ".hidden").symlink_to(outside)
+        self.assert_problem(folder, "symlinks are not allowed in a template: .hidden")
+        linked = self.root / "templates" / "e"
+        linked.symlink_to(self.add_template("f"), target_is_directory=True)
+        self.assert_problem(linked, "symlinks are not allowed in a template: e")
+
     def test_texts_map_languages_to_catalogs(self):
         folder = self.add_template(texts={"fr-FR": {"Buttons": "Boutons"}})
         template_index.read_template(folder)
