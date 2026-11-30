@@ -1,0 +1,227 @@
+# Design
+
+Status: built (the scripts, the workflows and the browsing page), nothing released yet. How this repository holds, checks, releases and
+publishes the official templates of [Artwork Creator](https://github.com/bzhmaddog/artwork-creator-app). What the app does with them
+(the Manage templates window, installing, updating) is in the app's
+[template repository design](https://github.com/bzhmaddog/artwork-creator-app/blob/main/docs/template-repository.md).
+
+The repository follows the model of
+[artwork-creator-plugins](https://github.com/bzhmaddog/artwork-creator-plugins): files on
+immutable GitHub Releases, one "Index" pull request per release, and an index published on
+GitHub Pages. Only GitHub is used; there is no server.
+
+## Layout
+
+```text
+templates/
+  cosmox-t16/
+    template.json
+    template.svg
+    reference.png        (optional: the template editor's reference)
+    thumbnail.jpg        (ignored: the release draws its own)
+    README.md            (optional: source of the measurements, notes)
+templates.json           the index, updated by the "Index" pull requests
+scripts/
+  template_index.py      checks, release steps, index pull request, Pages assets, preview
+  thumbnail.py           draws a template's thumbnail (Pillow)
+tests/                   the scripts' tests (make test)
+Makefile                 make check, make serve, make tag, make release
+.github/workflows/
+  ci.yml                 validate, lint and test on every push and pull request
+  release.yml            on a tag: zip, release, index pull request
+  pages.yml              publishes templates.json and a browse page
+site/                    the browse page (like the plugins repository's)
+LICENSE
+```
+
+- A template's **id** is its folder name: lowercase, `a-z0-9-`, unique in the repository.
+  It never changes once released.
+- Each template folder is a template as the app reads it (see "Template file format" in
+  [specs.md](https://github.com/bzhmaddog/artwork-creator-app/blob/main/docs/specs.md#template-file-format)): an SVG with `template.json`. DXF templates
+  are not accepted: open them in the template editor and save them as SVG first.
+- `scripts/template_index.py` mirrors the plugins repository's `scripts/plugin_index.py`
+  (`resolve`, `prepare`, `verify`, `unpublished`, `publish`, `merge`,
+  `pull-request`, `validate`), with `build` (the zip and the thumbnail) in place of the
+  per-system builds, `site-assets` for the Pages workflow and `preview` for `make serve`.
+
+## Versions
+
+- A template's version is the `version` of its `template.json`, in the app's `x.y` form
+  (the template check already requires it). Tags are `<id>-<x.y>`, such as
+  `cosmox-t16-1.2`. The release workflow's tag pattern is `*-[0-9]*.[0-9]*`.
+- The tag must match the folder's version, and that version must not be released yet
+  (`resolve` and `unpublished`, as for plugins).
+- CI refuses a pull request that changes a released template's files without raising
+  its version.
+- The tag's annotation becomes the version's `changes`.
+
+## The index: `templates.json` (format 1)
+
+```json
+{
+  "format": 1,
+  "name": "Artwork Creator official templates",
+  "templates": [
+    {
+      "id": "cosmox-t16",
+      "name": "T16",
+      "vendor": "Cosmox",
+      "description": "16-button arcade controller",
+      "latest": "1.2",
+      "versions": [
+        {
+          "version": "1.2",
+          "released": "2026-12-05",
+          "changes": "Menu buttons moved 2 mm to the left",
+          "thumbnail": { "url": "https://github.com/.../cosmox-t16-1.2/thumbnail.jpg", "sha256": "...", "size": 24000 },
+          "file": { "url": "https://github.com/.../cosmox-t16-1.2/cosmox-t16.zip", "sha256": "...", "size": 6789 }
+        }
+      ]
+    }
+  ]
+}
+```
+
+- The app reads it with the same rules as the plugins index (`src/render/effects/repository.rs`
+  in the app): unknown fields are
+  ignored, and a template or version this app can't read is left out while the rest is
+  kept. A version may later get `engines.app` (Cargo's syntax), when a template needs a
+  newer app than the oldest that reads the index; none does yet, so releases write none.
+- The index holds what is needed to list, search and choose a template before downloading
+  it, nothing more: no author or license (one license covers the repository), and no
+  homepage (the explorer's `#<id>` page is the template's page). The geometry, variables
+  and formulas stay in the zip, so the index stays small although the app downloads it
+  whenever the window opens.
+- `name`, `vendor` and `description` come from `template.json` (those of the latest
+  version). `validate` checks that they agree. Everything else about a template (its page,
+  elements, colors, translations) is in its zip, which is small and downloaded only when
+  someone opens or installs it.
+- `thumbnail` is the one the release generated (see [Thumbnails](#thumbnails)).
+- The zip has the layout `archive::export` writes: the files in a folder named by the
+  template's id (`template.json`, `template.svg`, the reference if any, and the thumbnail
+  the release drew). The app's import reads it unchanged. Its files have a fixed date, so
+  the same template always makes the same zip.
+- This format is the contract with the app: a change that older apps would misread needs a
+  new `format` number.
+
+## Checking templates
+
+`template_index.py validate` (CI, `make check`, and the Release workflow before it publishes)
+checks every template folder and the index:
+
+- The folder name is an id; the folder holds only `template.json`, `template.svg`, the
+  reference `template.json` names, `README.md` and `thumbnail.jpg` (hidden files aside).
+- `template.json`: a name, an `x.y` version, a page (`size` and `orientation`), an
+  optional one-line description, elements of kind `outline` (exactly one) or `holes`,
+  each naming a group of `template.svg`, once, with an optional `#rrggbb` color, and
+  `texts` mapping languages to catalogs.
+- `templates.json`: format 1, ids, versions, dates, `latest`, and every file a release
+  asset of its version's tag, with a SHA-256 and a size.
+- A template at its latest released version has the same name, vendor and description as
+  the index, and the same files as its release's tag (`git diff` against the tag; skipped
+  when the clone has no tags, so the workflows fetch them).
+
+The geometry (one closed outline, holes inside it and apart from each other, everything on
+the page) is the app's template check (`src/template/check.rs` in the app), not ported: open
+a template in the template editor before releasing it. Once the app has a command-line check,
+CI can run it on every template too.
+
+## Releasing
+
+1. Change `templates/<id>/`, raise its `version`, open a pull request, and merge it.
+2. `make release TEMPLATE=<id> MSG="<changes>"` validates, reads the version, creates the
+   annotated tag `<id>-<version>` with the changes as its message, and pushes it (`make tag`
+   only tags).
+3. `release.yml` validates the commit, draws the thumbnail (`scripts/thumbnail.py`), zips
+   the template with it, attaches the zip and `thumbnail.jpg` to a GitHub Release, downloads them back to check their SHA-256, and
+   opens an "Index <id>-<version>" pull request that adds the version to `templates.json`.
+4. Merging that pull request triggers `pages.yml`, which publishes
+   `https://bzhmaddog.github.io/artwork-creator-templates/templates.json` and the browse
+   page.
+
+Turn on release immutability (Settings > General > Releases), as in the plugins
+repository, so a URL in the index always serves the bytes its hash describes.
+
+The app reads the index from that Pages address only, never from `main`.
+
+## Thumbnails
+
+A template's thumbnail is always drawn, never supplied: authors can't use images of their
+own.
+
+- The release draws it with `scripts/thumbnail.py` and ships it in the zip and on the
+  release: the page in white (512 px wide), the template's frame centered on it as the app
+  places it, the holes then the outline in their elements' colors, 1.5 px lines. A
+  `thumbnail.jpg` in the folder is never used, so a hand-made image never ships.
+- The script reads the SVG as the app reads outlines: paths (every command), basic shapes,
+  transforms, the viewBox and units. Text, images and fills are ignored.
+- CI draws every template's thumbnail too, as an artifact to look at before a release.
+  `make thumbnail TEMPLATE=<id>` draws one locally, into `dist/`.
+- The app will write `thumbnail.jpg` when it saves a template (the app's design). The
+  repository ignores that file, and the app's drawing could later replace the script.
+
+## Explorer (GitHub Pages)
+
+`site/`, published by `pages.yml` at `https://bzhmaddog.github.io/artwork-creator-templates/`,
+like the plugins repository's site (a static page that fetches the index and builds a
+card per entry; no build step):
+
+- A grid of cards: thumbnail, vendor and name, description, latest version. Grouped or
+  filtered by vendor; search by name, vendor or description.
+- A template's page (`#<id>`): the thumbnail large, its description, the versions and
+  what changed, a **Download** button (the zip, to import with Tools > Templates > Import
+  template...), and how to install it from the app.
+- Images are served by the site itself: `pages.yml` downloads each version's thumbnail
+  listed in the index, checks their SHA-256 and copies them into the site, as
+  `thumbnails/<id>-<version>.jpg` (`template_index.py site-assets`).
+  Release assets can't be used in an `<img>` directly: GitHub serves them as
+  `application/octet-stream` from another domain, which browsers won't show inline.
+  The index keeps the release URLs for the app, which reads bytes and doesn't mind.
+- `make serve` builds the same site from the working tree (each template at its folder's
+  version, released or not, with its zip and thumbnail) and serves it at
+  `http://127.0.0.1:8766/`, to see a template as the site will show it before releasing it.
+
+## Submissions
+
+1. **Now: the maintainer only.** Add or change the folder by pull request, then run
+   `make tag`.
+2. **Community submissions.** A "New template" issue form (`.github/ISSUE_TEMPLATE/`)
+   asks for the vendor, name, version and license agreement, with the zip attached. The
+   app's **Submit template...** opens it prefilled from URL parameters. An Action
+   (`submission.yml`) downloads the attachment, runs the same checks as CI, and either
+   comments with the problems or opens a pull request that adds the folder. The
+   maintainer reviews and merges it, then tags it.
+3. **Later, if submissions grow:** the app opens the pull request itself after a GitHub
+   login (see the app's design). The repository then needs nothing new: the pull request
+   goes through the same CI.
+
+Anyone can host a repository of their own with this layout. This repository can be marked
+as a GitHub template repository, so creating one is a single click, and users add its
+`templates.json` address in the app.
+
+## Licenses and trademarks
+
+- One license for the whole repository (`LICENSE`, CC-BY-4.0), not one per template: the
+  issue form asks submitters to agree to it, and the explorer states it once. Since the
+  measurements of a product are facts, the drawings are what is licensed. Who made a
+  template is in its folder's Git history, not in the index.
+- Vendor and product names only describe what a template fits. The README says the
+  repository is not affiliated with any vendor, and a vendor's request to remove a
+  template is honored.
+
+## Setup
+
+1. ~~Layout, `template_index.py`, `Makefile`, and the CI, release and Pages workflows.~~ Done.
+2. Enable Pages (Settings > Pages > Source: GitHub Actions) and release immutability
+   (Settings > General > Releases).
+3. First release: `cosmox-t16-1.0`, the Cosmox T16 moved from the app (its version reset
+   to 1.0). Check that the Pages URL serves `templates.json`.
+4. The submission form and Action.
+
+## Open questions
+
+- **Ids vs. older folder names.** Installing `cosmox-t16` creates a folder of that name,
+  while app versions that shipped the T16 named it `cosmox - T16` (projects made with it
+  name that folder, and a user may have a copy installed). The app's import matches by
+  vendor and name, as it already does to offer Replace; whether a project naming
+  `cosmox - T16` should find `cosmox-t16` is still to decide.

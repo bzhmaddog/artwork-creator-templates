@@ -1,0 +1,26 @@
+# Project notes
+
+Template repository for Artwork Creator (the app is in `../artwork-creator-app`). README.md
+and docs/design.md describe everything; the rules that matter most:
+
+- **`templates.json`**: the index, published on GitHub Pages by the Pages workflow when it
+  changes on `main`. Its `versions` are written only by the Release workflow ("Index"
+  pull requests); never edit them by hand.
+- **A template** is a folder `templates/<id>/` (id: lowercase letters, digits, hyphens; never
+  renamed once released) with `template.json` and `template.svg` as the app reads them.
+  Its version is `template.json`'s, `x.y`. Changing a released template, or its name,
+  vendor or description, takes a new version: `make validate` compares it with its
+  release's tag.
+- **Thumbnails** are drawn by `scripts/thumbnail.py` at release; a `thumbnail.jpg` in a
+  folder is ignored. Never add images by hand.
+- **The geometry** (outline closed, holes inside and apart) is checked by the app's template
+  editor, not here.
+- **Releasing**: `make release TEMPLATE=<id> MSG="..."` (tags and pushes; ask before running
+  it). One tag per push.
+- **The page** (`site/`): plain HTML and a classic script, no build step; values from the
+  index only go through `textContent` and checked URLs. `make serve` previews it with the
+  working tree's templates.
+- **Scripts**: standard library only, except Pillow for drawing. Python 3.11+.
+- **U.S. English** in code, comments and docs, as in the app.
+
+Before finishing, run `make check` (validate, ruff, mypy, tests); `make fmt` formats.

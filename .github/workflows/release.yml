@@ -1,0 +1,108 @@
+# Releases one template. Push a tag <template>-<version>, where <template> is the template's
+# folder in templates/ and <version> the version in its template.json (x.y):
+#
+#   make release TEMPLATE=cosmox-t16 MSG="First release"   # the message becomes "changes"
+#
+# The workflow validates the repository at the tagged commit, draws the template's thumbnail
+# and zips the template with it (template_index.py build), puts both on a GitHub Release for
+# that tag, downloads them back to check their SHA-256, then opens a pull request (branch
+# index/<tag>) adding the version to templates.json, to merge by hand. Merging it publishes
+# the version on the site (the Pages workflow).
+# With release immutability on (Settings > General > Releases), a published release, its
+# files and its tag can no longer change, so the URLs in templates.json always serve the
+# bytes their hash describes.
+name: Release template
+
+on:
+  push:
+    tags: ["*-[0-9]*.[0-9]*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  publish:
+    name: Publish release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the tags, for validate
+      # checkout leaves the tag without its annotation, which holds the changes.
+      - run: git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --require-hashes --only-binary ':all:' -r requirements-dev.txt
+      - id: template
+        run: python3 scripts/template_index.py resolve "$TAG" >> "$GITHUB_OUTPUT"
+      # Before anything is published: every template and templates.json, at the tagged commit.
+      - name: Validate
+        run: python3 scripts/template_index.py validate
+      - name: Not published yet
+        run: python3 scripts/template_index.py unpublished "$TAG"
+      - name: Build
+        run: python3 scripts/template_index.py build "$TAG" --out dist
+      - name: Index entry
+        run: |
+          python3 scripts/template_index.py prepare "$TAG" --assets dist \
+            --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" \
+            --out "$RUNNER_TEMP/entry.json" --notes "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/entry.json"
+      # On a draft first, published once the files are all there (see cmd_publish).
+      - name: Release
+        env:
+          TITLE: ${{ steps.template.outputs.title }}
+        run: python3 scripts/template_index.py publish "$TAG" --notes "$RUNNER_TEMP/notes.md" --title "$TITLE" dist/*
+      - name: Verify downloads
+        run: python3 scripts/template_index.py verify "$RUNNER_TEMP/entry.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index-entry
+          path: ${{ runner.temp }}/entry.json
+          if-no-files-found: error
+          retention-days: 30
+
+  index:
+    name: Index pull request
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    # main is protected, so the entry goes on its own branch, index/<tag>, and a pull request
+    # to merge by hand. Each release has its own branch, so releases tagged together don't
+    # race; the second pull request to merge may need a rebase.
+    env:
+      BRANCH: ${{ github.event.repository.default_branch }}
+      HEAD_BRANCH: index/${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0 # the tags, for validate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: index-entry
+          path: ${{ runner.temp }}
+      # Merged, validated and committed on index/<tag>, force-pushed, and a pull request for it
+      # unless one is open (see cmd_pull_request).
+      - name: Pull request
+        run: |
+          python3 scripts/template_index.py pull-request "$TAG" "$RUNNER_TEMP/entry.json" \
+            --base "$BRANCH" --branch "$HEAD_BRANCH" --repo "$GITHUB_REPOSITORY"

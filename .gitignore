@@ -1,0 +1,26 @@
+# Built by make serve (the preview site) and by the workflows (dist/), never committed.
+_site/
+dist/
+.tools/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+*:Zone.Identifier
+
+# Local environment and Claude Code settings personal to a machine
+.envrc
+.env
+.claude

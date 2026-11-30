@@ -1,0 +1,63 @@
+# Publishes the template index and the page to browse it on GitHub Pages:
+# https://bzhmaddog.github.io/artwork-creator-templates/templates.json, which the app reads,
+# and https://bzhmaddog.github.io/artwork-creator-templates/ (site/index.html, which fetches
+# that templates.json). Each version's thumbnail is copied from its release into the site
+# (thumbnails/<id>-<version>.jpg) and checked against its SHA-256: browsers won't show a
+# release asset in a page, as GitHub serves it as a download from another domain.
+#
+# Runs on each push to main that changes templates.json (an "Index <tag>" pull request
+# merged), the page (site/) or this workflow, and by hand (Actions > Pages > Run workflow).
+# The repository is validated first, as CI does: if it doesn't pass, nothing is published
+# and the site keeps the last index that did.
+#
+# Needs Settings > Pages > Source set to "GitHub Actions" once.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: [templates.json, "site/**", scripts/template_index.py, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time: a run in progress is never canceled. Of the runs waiting
+# behind it, only the newest is kept, and it publishes the latest templates.json.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the tags, for validate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/template_index.py validate
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp -r site/. _site/
+          cp templates.json _site/
+          python3 scripts/template_index.py site-assets _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,40 @@
+# Checks every change: the templates and templates.json (make validate, with the tags, so
+# a released template whose files changed without a new version is caught), the scripts'
+# lint and types, and their tests.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Templates, lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release tags, to compare each released template with its release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --require-hashes --only-binary ':all:' -r requirements-dev.txt
+      - run: make validate PYTHON=python3
+      - run: make lint PYTHON=python3
+      - run: make test PYTHON=python3
+      # A thumbnail of every template, to look at before releasing (Actions > the run > Artifacts).
+      - name: Thumbnails
+        run: |
+          mkdir -p dist
+          for folder in templates/*/; do
+            python3 scripts/thumbnail.py "$folder" "dist/$(basename "$folder").jpg"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbnails
+          path: dist/*.jpg
+          retention-days: 7
