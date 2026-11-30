@@ -20,6 +20,8 @@
 #                     tag the template's current version for release (pushing it releases)
 #   make release TEMPLATE=cosmox-t16 MSG="First release"
 #                     make tag, then push the tag: releases it
+#   make hooks        validate the staged templates before each git commit (make install
+#                     does it)
 #   make lock         regenerate requirements-dev.txt (hash-locked) from requirements-dev.in
 
 # .venv's Python when there is one (make install makes it), which has Pillow and the tools.
@@ -32,13 +34,18 @@ BOOTSTRAP_PYTHON ?= python3
 SERVE_PORT ?= 8766
 PREVIEW := _site
 
-.PHONY: install lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release clean
+.PHONY: install hooks lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release clean
 
 install:
 	@$(BOOTSTRAP_PYTHON) -c 'import sys; sys.exit(sys.version_info < (3, 11))' || \
 	  { echo "Python 3.11+ is needed ($(BOOTSTRAP_PYTHON) is older)"; exit 1; }
 	test -x .venv/bin/python || $(BOOTSTRAP_PYTHON) -m venv .venv
 	.venv/bin/python -m pip install -q --require-hashes --only-binary ':all:' -r requirements-dev.txt
+	$(MAKE) --no-print-directory hooks
+
+# Git hooks are versioned in .githooks/; this points the local clone at them.
+hooks:
+	git config core.hooksPath .githooks
 
 # requirements-dev.txt from requirements-dev.in: every dependency pinned, with its hashes
 # (pip-tools, in its own venv in .tools/).

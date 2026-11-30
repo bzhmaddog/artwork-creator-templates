@@ -179,9 +179,10 @@ def config_errors(config, svg_groups, folder):
     return errors
 
 
-def read_template(folder):
+def read_template(folder, strays=None):
     """The template in folder, checked: {id, folder, config, version, files (the names of the
-    files it is made of, which its zip holds)}. Raises Error listing every problem."""
+    files it is made of, which its zip holds)}. Raises Error listing every problem. Files that
+    aren't the template's are one, unless strays is a list: they are added to it instead."""
     folder = Path(folder)
     name = folder.name
     # Before anything is read: a symlink would make a release read, and publish in its zip,
@@ -212,7 +213,11 @@ def read_template(folder):
         files.append(reference["file"])
     # Hidden files (.DS_Store, an editor's) are left out, as git ignores them (.gitignore).
     for p in sorted(folder.iterdir()):
-        if not p.name.startswith(".") and p.name not in (*files, THUMBNAIL, README):
+        if p.name.startswith(".") or p.name in (*files, THUMBNAIL, README):
+            continue
+        if strays is not None:
+            strays.append(p.name)
+        else:
             errors.append(f"{p.name}: not a file of a template ({CONFIG}, {DRAWING}, its reference, {README})")
     if errors:
         raise Error(f"{name}: " + "; ".join(errors))
@@ -626,12 +631,16 @@ def cmd_preview(args):
     released = {t["id"]: t for t in read_index()["templates"]}
     templates = []
     for folder in template_dirs():
+        strays: list[str] = []
         try:
-            t = read_template(folder)
+            t = read_template(folder, strays)
             files = release_files(t)
         except Error as e:
             print(f"skipped {e}", file=sys.stderr)
             continue
+        if strays:
+            # Left out of its zip; make validate refuses them.
+            print(f"{t['id']}: ignored {', '.join(strays)}: not a file of a template", file=sys.stderr)
         refs = {}
         for key, name, path in (
             ("thumbnail", THUMBNAIL, thumbnail_path(t["id"], t["version"])),

@@ -9,6 +9,12 @@
   },
   "elements": [
     {
+      "kind": "holes",
+      "id": "display",
+      "name": "Display",
+      "color": "#fffd00"
+    },
+    {
       "kind": "outline",
       "id": "outline",
       "name": "Outline",
@@ -37,12 +43,12 @@
     {
       "name": "actionButtonDiameter",
       "kind": "length",
-      "value": 28.0
+      "value": 28
     },
     {
       "name": "menuButtonDiameter",
       "kind": "length",
-      "value": 7.0
+      "value": 7
     },
     {
       "name": "screwHoleDiameter",
@@ -175,5 +181,19 @@
   "bindings_origin": [
     0.5240326,
     7.0193024
-  ]
+  ],
+  "reference": {
+    "file": "reference.jpg",
+    "center": [
+      147.97595,
+      97.9807
+    ],
+    "size": [
+      301.95627,
+      201.95627
+    ],
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true
+  }
 }

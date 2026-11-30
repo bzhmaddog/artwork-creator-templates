@@ -108,7 +108,7 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
 
 ## Checking templates
 
-`template_index.py validate` (CI, `make check`, and the Release workflow before it publishes)
+`template_index.py validate` (CI, `make check`, the pre-commit hook on the staged files, and the Release workflow before it publishes)
 checks every template folder and the index:
 
 - The folder name is an id; the folder holds only `template.json`, `template.svg`, the

@@ -472,6 +472,19 @@ class PreviewTest(RepoTestCase):
         self.assertTrue(zipfile.is_zipfile(out / v["file"]["url"]))
         self.assertTrue((out / "index.html").is_file())
 
+    def test_other_files_are_left_out_with_a_warning(self):
+        folder = self.add_template()
+        (folder / "notes.txt").write_text("x")
+        self.write("site/index.html", "<html></html>")
+        out = self.root / "preview"
+        with mock.patch.object(template_index, "SITE", self.root / "site"), \
+             mock.patch.object(template_index, "draw_thumbnail", return_value=FAKE_JPEG):  # fmt: skip
+            _, log = quiet(template_index.cmd_preview, args(out=str(out)))
+        self.assertIn("acme-pad: ignored notes.txt", log)
+        [t] = json.loads((out / "templates.json").read_text())["templates"]
+        with zipfile.ZipFile(out / t["versions"][0]["file"]["url"]) as z:
+            self.assertNotIn("notes.txt", " ".join(z.namelist()))
+
     def test_a_template_that_cant_be_drawn_is_skipped(self):
         self.add_template()
         self.add_template("bad", svg=SVG.replace('r="12"', 'r="12mm"'))
