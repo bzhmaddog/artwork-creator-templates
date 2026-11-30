@@ -70,7 +70,6 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-\d+\.\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-GITHUB = "https://github.com/"
 # A file of a GitHub Release, <owner>/<repository>/releases/download/<tag>/<file>, and nothing
 # else (with no "..": see download).
 RELEASE_ASSET_RE = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/[\w.-]+", re.ASCII)
