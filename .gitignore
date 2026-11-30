@@ -25,3 +25,6 @@ desktop.ini
 .envrc
 .env
 .claude
+
+# Thumbnails generated for templates
+templates/*/thumbnail.jpg
