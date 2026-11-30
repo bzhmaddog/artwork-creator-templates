@@ -48,3 +48,13 @@ make thumbnail TEMPLATE=cosmox-t16   # draw a thumbnail into dist/
 
 Vendor and product names only say what a template fits; this repository is not affiliated
 with any vendor.
+
+## License
+
+- **The templates** (`templates/`, `templates.json`) are under
+  [CC BY-NC-SA 4.0](LICENSE): no commercial use, of the templates or of artwork made with
+  them. Credit "Artwork Creator templates contributors" with a link to this repository, and
+  share a changed template under the same license. Submitting a template means agreeing
+  to it.
+- **The code** (`scripts/`, `tests/`, `site/`, the Makefile) is under the app's license,
+  [PolyForm Noncommercial 1.0.0](LICENSE-CODE).

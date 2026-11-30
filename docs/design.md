@@ -32,7 +32,8 @@ Makefile                 make check, make serve, make tag, make release
   pages.yml              publishes templates.json and a browse page
   sonar.yml              SonarQube Cloud analysis, with the scripts' test coverage
 site/                    the browse page (like the plugins repository's)
-LICENSE
+LICENSE                  the templates' license, CC BY-NC-SA 4.0
+LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommercial 1.0.0
 ```
 
 - A template's **id** is its folder name: lowercase, `a-z0-9-`, unique in the repository.
@@ -205,10 +206,15 @@ as a GitHub template repository, so creating one is a single click, and users ad
 
 ## Licenses and trademarks
 
-- One license for the whole repository (`LICENSE`, CC-BY-4.0), not one per template: the
-  issue form asks submitters to agree to it, and the explorer states it once. Since the
-  measurements of a product are facts, the drawings are what is licensed. Who made a
-  template is in its folder's Git history, not in the index.
+- One license for every template (`LICENSE`, CC BY-NC-SA 4.0), not one per template: the
+  issue form asks submitters to agree to it, and the explorer states it once. No
+  commercial use: neither the templates nor artwork made with them may be sold. Changed
+  templates must be shared under the same license. Since the measurements of a product are
+  facts, the drawings are what is licensed. Who made a template is in its folder's Git
+  history, not in the index: the credit the license asks for is "Artwork Creator templates
+  contributors", with a link to the repository.
+- The code (`scripts/`, `tests/`, `site/`, the Makefile) is under the app's license,
+  PolyForm Noncommercial 1.0.0 (`LICENSE-CODE`).
 - Vendor and product names only describe what a template fits. The README says the
   repository is not affiliated with any vendor, and a vendor's request to remove a
   template is honored.
