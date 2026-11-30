@@ -52,7 +52,7 @@ PAGES = {
 # Millimeters per unit of an SVG length; no unit is px.
 UNITS_MM = {"mm": 1.0, "cm": 10.0, "in": 25.4, "pt": 25.4 / 72, "pc": 25.4 / 6, "px": 25.4 / 96, "": 25.4 / 96}
 # A number of SVG's syntax; possessive, so it never backtracks (Python 3.11+).
-NUMBER_RE = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
+NUMBER_RE = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")  # NOSONAR (each part matches one way)
 UNIT_LETTERS = "abcdefghijklmnopqrstuvwxyz%"
 TRANSFORM_RE = re.compile(r"(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)")
 # Elements whose content is never drawn as such.
