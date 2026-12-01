@@ -1,5 +1,30 @@
 {
   "format": 1,
   "name": "Artwork Creator official templates",
-  "templates": []
+  "templates": [
+    {
+      "id": "cosmox-t16",
+      "name": "T16",
+      "vendor": "Cosmox",
+      "description": "16-button arcade controller",
+      "latest": "1.0",
+      "versions": [
+        {
+          "version": "1.0",
+          "released": "2026-12-01",
+          "changes": "First release: the Cosmox T16, moved from the app",
+          "thumbnail": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.0/thumbnail.jpg",
+            "sha256": "f26c68646adf5d443d98505ca4b463d1cdda9f775fbb60cc220b1dcd712cb537",
+            "size": 28692
+          },
+          "file": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.0/cosmox-t16.zip",
+            "sha256": "b1263bc2adacd6abeac2830df12ade853bbe3fbfe0f10585b9d5974a952c8307",
+            "size": 194715
+          }
+        }
+      ]
+    }
+  ]
 }
