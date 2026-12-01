@@ -22,5 +22,8 @@ and docs/design.md describe everything; the rules that matter most:
   working tree's templates.
 - **Scripts**: standard library only, except Pillow for drawing. Python 3.11+.
 - **U.S. English** in code, comments and docs, as in the app.
+- **Secrets**: never read `.env` or `.envrc` files, in any folder: not with a file read,
+  `cat`, `grep`, `source` or any other command, not even in part. If a task needs a value
+  from one, ask the user.
 
 Before finishing, run `make check` (validate, ruff, mypy, tests); `make fmt` formats.
