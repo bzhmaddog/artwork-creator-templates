@@ -150,6 +150,15 @@ class ReadTemplateTest(RepoTestCase):
         template_index.read_template(folder)
         self.assert_problem(self.add_template("b", texts={"fr-FR": "Boutons"}), "texts must map")
 
+    def test_engines_ask_for_an_app_version(self):
+        for req in (">=0.25.0", "^1.2", "~1.2.3", "1.*", "*", ">=0.25, <0.30", "=1.0.0-beta.1"):
+            template_index.read_template(self.add_template(engines={"app": req}))
+        self.assert_problem(self.add_template("b", engines={"app": "0.25 or later"}), "not a version requirement")
+        self.assert_problem(self.add_template("c", engines={"app": ""}), "not a version requirement")
+        self.assert_problem(self.add_template("d", engines={"app": 25}), "not a version requirement")
+        self.assert_problem(self.add_template("e", engines=">=0.25.0"), 'engines must be {"app"')
+        self.assert_problem(self.add_template("f", engines={"app": "*", "sdk": "*"}), 'engines must be {"app"')
+
     def test_unreadable_files(self):
         self.assert_problem(self.add_template(svg=None), "can't read template.svg")
         folder = self.add_template("b")
@@ -255,6 +264,12 @@ class BuildTest(RepoTestCase):
         entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
         self.assertNotIn("vendor", entry)
         self.assertNotIn("description", entry)
+        self.assertNotIn("engines", entry["versions"][0])
+
+    def test_engines_go_into_the_version(self):
+        t = template_index.read_template(self.add_template(engines={"app": ">=0.25.0"}))
+        entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
+        self.assertEqual(entry["versions"][0]["engines"], {"app": ">=0.25.0"})
 
 
 class MergeTest(RepoTestCase):
@@ -335,6 +350,13 @@ class ValidateTest(RepoTestCase):
             "id 'Bad Id' is not an id",
         ):
             self.assert_invalid(text)
+
+    def test_index_engines(self):
+        entry = index_entry(versions=("1.0", "1.1"))
+        entry["versions"][0]["engines"] = {"app": ">=0.25.0"}
+        entry["versions"][1]["engines"] = {"app": "newer"}
+        self.write_index([entry])
+        self.assert_invalid("acme-pad 1.1: engines.app 'newer' is not a version requirement")
 
     def test_a_folder_older_than_its_release(self):
         self.add_template(version="1.0")

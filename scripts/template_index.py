@@ -5,7 +5,8 @@ Each template is a folder of templates/ named by its id (lowercase letters, digi
 hyphens), as the app reads a template: a template.json describing its elements and a
 template.svg drawing them, plus the template editor's reference when template.json names
 one, and optionally a README.md. Its version is template.json's, "x.y" as the app requires.
-template.json's name, vendor and description are copied into the index by each release.
+template.json's name, vendor and description are copied into the index by each release, and
+its engines ({"app": ">=0.25.0"}, when it needs a newer app) into the version.
 
 A release is a tag <id>-<x.y>; its message becomes the version's "changes". The Release
 workflow (.github/workflows/release.yml) uses these commands:
@@ -70,6 +71,13 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-\d+\.\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+# A version requirement in Cargo's syntax, as the app reads engines.app (the semver crate's
+# VersionReq): comma-separated comparators such as ">=0.25", "^1.2.3", "~1.2", "1.*" or "*".
+_NUM, _ANY = r"(?:0|[1-9]\d*)", r"(?:\*|x|X)"
+_PRE = r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)"
+_PART = rf"(?:{_NUM}|{_ANY})"
+_COMPARATOR = rf"(?:{_ANY}|(?:>=|<=|[=><~^])?\s*{_NUM}(?:\.{_PART}(?:\.{_PART}{_PRE}?)?)?)"
+REQUIREMENT_RE = re.compile(rf"^\s*{_COMPARATOR}(?:\s*,\s*{_COMPARATOR})*\s*$")
 # A file of a GitHub Release, <owner>/<repository>/releases/download/<tag>/<file>, and nothing
 # else (with no "..": see download).
 RELEASE_ASSET_RE = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/[\w.-]+", re.ASCII)
@@ -176,7 +184,23 @@ def config_errors(config, svg_groups, folder):
         )
     ):
         errors.append("texts must map language codes to {English text: translation}")
+    errors += engines_errors("engines", config)
     return errors
+
+
+def engines_errors(where, holder):
+    """Problems with holder's optional engines: {"app": a version requirement}, the app versions
+    a template works with. A release copies it from template.json into the index, where the
+    app offers the version only if it meets it."""
+    if "engines" not in holder:
+        return []
+    engines = holder["engines"]
+    if not isinstance(engines, dict) or set(engines) != {"app"}:
+        return [f'{where} must be {{"app": "<version requirement>"}}, e.g. {{"app": ">=0.25.0"}}']
+    app = engines["app"]
+    if not isinstance(app, str) or not REQUIREMENT_RE.match(app):
+        return [f"{where}.app {app!r} is not a version requirement, e.g. >=0.25.0"]
+    return []
 
 
 def read_template(folder, strays=None):
@@ -328,6 +352,8 @@ def template_entry(t, files, changes=None, released=None):
     version = {"version": t["version"], "released": released or datetime.date.today().isoformat()}
     if changes:
         version["changes"] = changes
+    if "engines" in t["config"]:
+        version["engines"] = t["config"]["engines"]
     version.update({k: files[k] for k in ASSETS})
     entry = {"id": t["id"]}
     entry.update({k: t["config"][k] for k in DETAILS if t["config"].get(k)})
@@ -539,6 +565,7 @@ def index_errors(index):
             seen.add(version)
             if not isinstance(v.get("released"), str) or not DATE_RE.match(v["released"]):
                 errors.append(f"{where}: released is not YYYY-MM-DD")
+            errors += engines_errors(f"{where}: engines", v)
             for key in ASSETS:
                 errors += asset_errors(f"{where} {key}", f"{tid}-{version}", v.get(key))
         if seen and t.get("latest") != max(seen, key=version_key):

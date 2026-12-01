@@ -87,8 +87,12 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
 - The app reads it with the same rules as the plugins index (`src/render/effects/repository.rs`
   in the app): unknown fields are
   ignored, and a template or version this app can't read is left out while the rest is
-  kept. A version may later get `engines.app` (Cargo's syntax), when a template needs a
-  newer app than the oldest that reads the index; none does yet, so releases write none.
+  kept. A version has `engines.app` (Cargo's syntax, such as `">=0.25.0"`) when its
+  template needs a newer app than the oldest that reads the index: the app then offers it
+  only if it meets it. The release copies it from `template.json`'s optional
+  `"engines": {"app": "..."}`, which the template's author sets when the template uses
+  something older apps would misread, and which, like any change, takes a new version.
+  Versions without it work with every app that reads the index.
 - The index holds what is needed to list, search and choose a template before downloading
   it, nothing more: no author or license (one license covers the repository), and no
   homepage (the explorer's `#<id>` page is the template's page). The geometry, variables
@@ -116,8 +120,9 @@ checks every template folder and the index:
 - `template.json`: a name, an `x.y` version, a page (`size` and `orientation`), an
   optional one-line description, elements of kind `outline` (exactly one) or `holes`,
   each naming a group of `template.svg`, once, with an optional `#rrggbb` color, and
-  `texts` mapping languages to catalogs.
-- `templates.json`: format 1, ids, versions, dates, `latest`, and every file a release
+  `texts` mapping languages to catalogs, and an optional `engines`: `{"app": "<version
+  requirement>"}`.
+- `templates.json`: format 1, ids, versions, dates, `latest`, `engines`, and every file a release
   asset of its version's tag, with a SHA-256 and a size.
 - A template at its latest released version has the same name, vendor and description as
   the index, and the same files as its release's tag (`git diff` against the tag). Without
