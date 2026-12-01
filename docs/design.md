@@ -30,6 +30,7 @@ Makefile                 make check, make serve, make tag, make release
   ci.yml                 validate, lint and test on every push and pull request
   release.yml            on a tag: zip, release, index pull request
   pages.yml              publishes templates.json and a browse page
+  authors.yml            asks a template's author to review a pull request changing it
   sonar.yml              SonarQube Cloud analysis, with the scripts' test coverage
 site/                    the browse page (like the plugins repository's)
 LICENSE                  the templates' license, CC BY-NC-SA 4.0
@@ -87,7 +88,7 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
 - The app reads it with the same rules as the plugins index (`src/render/effects/repository.rs`
   in the app): unknown fields are
   ignored, and a template or version this app can't read is left out while the rest is
-  kept. A version has `engines.app` (Cargo's syntax, such as `">=0.25.0"`) when its
+  kept. A version has `engines.app` (Cargo's syntax, such as `">=0.24.0"`) when its
   template needs a newer app than the oldest that reads the index: the app then offers it
   only if it meets it. The release copies it from `template.json`'s optional
   `"engines": {"app": "..."}`, which the template's author sets when the template uses
@@ -193,8 +194,15 @@ card per entry; no build step):
 
 ## Submissions
 
-1. **Now: the maintainer only.** Add or change the folder by pull request, then run
-   `make tag`.
+1. **Now: pull requests.** Anyone adds or changes a template's folder by pull request, from
+   a fork (the README's "Submitting a template"); the maintainer reviews it, opens it in the
+   template editor, merges it, then runs `make release`. A template's author is whoever
+   submitted its first version. When a pull request changes someone else's template,
+   `authors.yml` (`template_index.py ping-authors`) comments to ask its author to review it:
+   the first commit of its folder on the base branch gives the author's GitHub login, and
+   each author is asked once per pull request, never the pull request's own author or the
+   maintainer. The maintainer waits a week for an answer before deciding. CODEOWNERS can't
+   do this: GitHub only counts code owners with write access to the repository.
 2. **Community submissions.** A "New template" issue form (`.github/ISSUE_TEMPLATE/`)
    asks for the vendor, name, version and license agreement, with the zip attached. The
    app's **Submit template...** opens it prefilled from URL parameters. An Action
