@@ -151,12 +151,12 @@ class ReadTemplateTest(RepoTestCase):
         self.assert_problem(self.add_template("b", texts={"fr-FR": "Boutons"}), "texts must map")
 
     def test_engines_ask_for_an_app_version(self):
-        for req in (">=0.25.0", "^1.2", "~1.2.3", "1.*", "*", ">=0.25, <0.30", "=1.0.0-beta.1"):
+        for req in (">=0.24.0", "^1.2", "~1.2.3", "1.*", "*", ">=0.24, <0.30", "=1.0.0-beta.1"):
             template_index.read_template(self.add_template(engines={"app": req}))
-        self.assert_problem(self.add_template("b", engines={"app": "0.25 or later"}), "not a version requirement")
+        self.assert_problem(self.add_template("b", engines={"app": "0.24 or later"}), "not a version requirement")
         self.assert_problem(self.add_template("c", engines={"app": ""}), "not a version requirement")
         self.assert_problem(self.add_template("d", engines={"app": 25}), "not a version requirement")
-        self.assert_problem(self.add_template("e", engines=">=0.25.0"), 'engines must be {"app"')
+        self.assert_problem(self.add_template("e", engines=">=0.24.0"), 'engines must be {"app"')
         self.assert_problem(self.add_template("f", engines={"app": "*", "sdk": "*"}), 'engines must be {"app"')
 
     def test_unreadable_files(self):
@@ -267,9 +267,9 @@ class BuildTest(RepoTestCase):
         self.assertNotIn("engines", entry["versions"][0])
 
     def test_engines_go_into_the_version(self):
-        t = template_index.read_template(self.add_template(engines={"app": ">=0.25.0"}))
+        t = template_index.read_template(self.add_template(engines={"app": ">=0.24.0"}))
         entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
-        self.assertEqual(entry["versions"][0]["engines"], {"app": ">=0.25.0"})
+        self.assertEqual(entry["versions"][0]["engines"], {"app": ">=0.24.0"})
 
 
 class MergeTest(RepoTestCase):
@@ -353,7 +353,7 @@ class ValidateTest(RepoTestCase):
 
     def test_index_engines(self):
         entry = index_entry(versions=("1.0", "1.1"))
-        entry["versions"][0]["engines"] = {"app": ">=0.25.0"}
+        entry["versions"][0]["engines"] = {"app": ">=0.24.0"}
         entry["versions"][1]["engines"] = {"app": "newer"}
         self.write_index([entry])
         self.assert_invalid("acme-pad 1.1: engines.app 'newer' is not a version requirement")
@@ -560,6 +560,60 @@ class PullRequestTest(RepoTestCase):
         with mock.patch.object(template_index, "release_draft", return_value=False), \
              self.assertRaisesRegex(template_index.Error, "already published"):  # fmt: skip
             template_index.cmd_unpublished(args(tag="t-1.0"))
+
+
+class PingAuthorsTest(unittest.TestCase):
+    def test_changed_template_ids(self):
+        paths = ["templates/b/template.json", "templates/a/template.svg", "templates/a/README.md",
+                 "templates.json", "README.md", "templates/Bad Id/x", "templates/c"]  # fmt: skip
+        self.assertEqual(template_index.changed_template_ids(paths), ["a", "b"])
+
+    def test_authors_to_ping(self):
+        authors = {"a": "alice", "b": "Bob", "c": "alice", "d": None, "e": "owner", "f": "x[bot]", "g": "carol"}
+        pings = template_index.authors_to_ping(
+            sorted(authors), authors.get, pr_author="bob", skip=["Owner"], already=["carol"]
+        )
+        self.assertEqual(pings, {"alice": ["a", "c"]})
+
+    def run_ping(self, answers, author="bob"):
+        """cmd_ping_authors with gh answering from answers ({API path prefix: output})."""
+        calls = []
+
+        def run(*a, **k):
+            calls.append(a)
+            path = next((x for x in a if x.startswith("repos/")), "")
+            return next((out for prefix, out in answers.items() if path.startswith(prefix)), "")
+
+        with mock.patch.object(template_index, "run", side_effect=run):
+            quiet(template_index.cmd_ping_authors, args(repo="o/r", pr=7, base="main", author=author, skip=["owner"]))
+        return [c for c in calls if c[:3] == ("gh", "pr", "comment")]
+
+    def test_the_author_of_a_changed_template_is_asked(self):
+        comments = self.run_ping({
+            "repos/o/r/pulls/7/files": "templates/acme-pad/template.svg\ntemplates.json",
+            "repos/o/r/commits?sha=main&path=templates/acme-pad": "bob\nalice",
+        })  # fmt: skip
+        self.assertEqual(len(comments), 1)
+        body = comments[0][comments[0].index("--body") + 1]
+        self.assertIn(template_index.AUTHORS_MARKER, body)
+        self.assertIn("@alice: this pull request changes `acme-pad`", body)
+        self.assertNotIn("@bob", body)
+
+    def test_an_author_is_asked_once(self):
+        earlier = template_index.authors_comment({"alice": ["acme-pad"]})
+        comments = self.run_ping({
+            "repos/o/r/pulls/7/files": "templates/acme-pad/template.svg",
+            "repos/o/r/commits?sha=main&path=templates/acme-pad": "alice",
+            "repos/o/r/issues/7/comments": earlier,
+        })  # fmt: skip
+        self.assertEqual(comments, [])
+
+    def test_a_new_template_or_ones_own_asks_no_one(self):
+        self.assertEqual(self.run_ping({"repos/o/r/pulls/7/files": "templates/new-pad/template.json"}), [])
+        unlinked = {"repos/o/r/pulls/7/files": "templates/acme-pad/x", "repos/o/r/commits": "alice\n-"}
+        self.assertEqual(self.run_ping(unlinked), [])
+        mine = {"repos/o/r/pulls/7/files": "templates/acme-pad/x", "repos/o/r/commits": "alice"}
+        self.assertEqual(self.run_ping(mine, author="alice"), [])
 
 
 class RealTemplatesTest(unittest.TestCase):

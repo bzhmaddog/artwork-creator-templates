@@ -28,7 +28,46 @@ Make or edit a template in the app's template editor, which checks its geometry,
 its folder here. The thumbnail is drawn by the release (`scripts/thumbnail.py`); none is
 added by hand.
 
-## Releasing
+## Submitting a template
+
+Anyone can submit a template, new or a fix to one already here, by pull request:
+
+1. **Make it in the app's template editor**, which checks its geometry (an outline that
+   closes, holes inside it and apart from each other), and save it as SVG (DXF templates
+   aren't accepted: open them in the editor and save them). Give it a `name` (the model,
+   such as "T16"), a `vendor` and a `version`: `1.0` for a new template.
+2. **Check its `template.json`.** It needs a one-line `description` in English ("16-button
+   arcade controller"); the template editor doesn't keep one yet, so add it by hand after
+   your last save.
+3. **Fork this repository** and add the template's folder as `templates/<id>/`. The id is
+   lowercase letters, digits and hyphens, usually `<vendor>-<model>` (`cosmox-t16`), and
+   not used by another template. The folder holds `template.json`, `template.svg`, the
+   reference `template.json` names if any, and a `README.md` saying where the measurements
+   come from (the controller itself, the vendor's drawing...). Nothing else: no thumbnail,
+   which the release draws.
+4. **Check it** (optional: CI runs the same checks on the pull request):
+   `make install`, then `make check`, and `make serve` to see it as the site will show it.
+5. **Open a pull request** that says what the template fits and how it was measured.
+   For a first contribution, a maintainer starts CI on it.
+
+To fix a template already here, change its folder and raise its `version` (`1.0` to `1.1`),
+and say what changed in the pull request. A released version never changes: CI refuses a
+change that keeps it.
+
+By submitting a template you agree to publish it under the templates' license
+([CC BY-NC-SA 4.0](LICENSE)), and you confirm that it is your own work. A reference drawing
+or photo ships with the template: include one only if you made it or may share it.
+
+A template's author is whoever submitted its first version (its folder's history). A pull
+request that changes someone else's template should say why (a wrong measurement, a new
+revision of the controller...): a workflow asks the template's author to review it, and the
+maintainer waits a week for their answer before deciding.
+
+The maintainer reviews the pull request, opens the template in the template editor, merges
+it and releases it; you don't tag anything. Later, a "New template" form and the app's
+**Submit template...** will let you send a template without Git.
+
+## Releasing (maintainers)
 
 1. Change `templates/<id>/`, raise its `version` in `template.json`, open a pull request,
    merge it. A released version can't change: CI refuses it.
