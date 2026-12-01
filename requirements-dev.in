@@ -1,0 +1,9 @@
+# What the scripts need beyond the standard library (Pillow, to draw thumbnails: the Release
+# and Pages workflows install it from here too), the tools of make lint, and coverage.py
+# (make coverage, for SonarQube Cloud).
+# Edit this list, then regenerate the locked requirements-dev.txt (every dependency pinned,
+# with its hashes) with: make lock. make install installs the locked file into .venv.
+pillow==13.0.0
+coverage==7.17.4
+mypy==2.4.1
+ruff==0.17.6

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artwork Creator templates</title>
+<meta name="description" content="The official templates of Artwork Creator: browse them and download them.">
+<!--
+  The templates of templates.json, the official index. The page has no data of its own: its
+  script (index.js) fetches the templates.json next to it (the published one when the page
+  is opened from disk) and builds a card per template, each with the thumbnail the release
+  drew (thumbnails/<id>-<version>.jpg, which the Pages workflow copies from the releases).
+  A template's own page is the same page with #<id> in the address.
+-->
+<!-- The app's icon, as on the plugins page. -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<script src="index.js" defer></script>
+<style>
+  .container { max-width: 1100px; }
+  /* Thumbnails keep their page's proportions; a missing one leaves the same space. */
+  .thumb { width: 100%; height: auto; aspect-ratio: 297 / 210; object-fit: contain; background: #fff; border-radius: var(--bs-border-radius); }
+  .template-card { color: inherit; text-decoration: none; transition: border-color .15s; }
+  /* A card's thumbnail beside its text, at a fixed width so the cards line up. */
+  .card-thumb { flex: 0 0 45%; }
+  /* A card's fields, each label beside its value. */
+  .card-fields { display: grid; grid-template-columns: auto 1fr; column-gap: .75rem; }
+  .card-fields dt { font-weight: normal; color: var(--bs-secondary-color); }
+  .card-fields dd { margin: 0; }
+  .template-card:hover, .template-card:focus-visible { border-color: var(--bs-primary); }
+  .version + .version { border-top: 1px solid var(--bs-border-color); }
+  /* Never wider than the thumbnail itself (512 px, thumbnail.py's WIDTH): it would blur. */
+  #detail .thumb { max-width: 512px; }
+</style>
+</head>
+<body>
+<header class="container py-4">
+  <h1 id="title" class="h2 mb-1">Artwork Creator templates</h1>
+  <p class="text-body-secondary mb-0">Controller templates for <a href="https://github.com/bzhmaddog/artwork-creator-app">Artwork Creator</a>: download one, then import it with Tools &gt; Templates &gt; Import template...</p>
+</header>
+<main class="container">
+  <section id="list">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+      <input id="filter" type="search" class="form-control" style="max-width: 360px"
+             placeholder="Filter by name, vendor, description…" aria-label="Filter templates">
+      <select id="vendor" class="form-select w-auto" aria-label="Vendor"></select>
+      <span id="count" class="text-body-secondary small"></span>
+    </div>
+    <div id="status" class="text-body-secondary py-5">Loading templates.json…</div>
+    <div id="templates" class="row row-cols-1 row-cols-lg-2 g-3"></div>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+<footer class="container py-4 text-body-secondary small">
+  Generated from <a id="index-link" href="https://bzhmaddog.github.io/artwork-creator-templates/templates.json">templates.json</a>.
+  Templates under <a href="https://github.com/bzhmaddog/artwork-creator-templates/blob/main/LICENSE">CC BY-NC-SA 4.0</a>:
+  no commercial use, of the templates or of artwork made with them;
+  vendor and product names only say what a template fits.
+  Source: <a href="https://github.com/bzhmaddog/artwork-creator-templates">bzhmaddog/artwork-creator-templates</a>.
+</footer>
+</body>
+</html>
