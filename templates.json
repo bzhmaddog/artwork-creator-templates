@@ -25,6 +25,29 @@
           }
         }
       ]
+    },
+    {
+      "id": "cosmox-t16-scan",
+      "name": "T16 - from scanned reference",
+      "vendor": "Cosmox",
+      "latest": "1.0",
+      "versions": [
+        {
+          "version": "1.0",
+          "released": "2026-12-02",
+          "changes": "First version: the T16 traced over a scan of the included plate",
+          "thumbnail": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-scan-1.0/thumbnail.jpg",
+            "sha256": "b4f7d7a42d009b02dd8438b6a41de468a34ac36371d662db1f71c4676969046f",
+            "size": 29837
+          },
+          "file": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-scan-1.0/cosmox-t16-scan.zip",
+            "sha256": "adbfcfaf10ed3883d693b6c813a7ab286c59786b281cc3fc14597027e6bc0f49",
+            "size": 5070332
+          }
+        }
+      ]
     }
   ]
 }
