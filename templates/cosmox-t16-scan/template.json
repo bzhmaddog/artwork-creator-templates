@@ -1,0 +1,238 @@
+{
+  "name": "T16 - from scanned reference",
+  "vendor": "Cosmox",
+  "version": "1.0",
+  "page": {
+    "size": "A4",
+    "orientation": "landscape"
+  },
+  "elements": [
+    {
+      "kind": "holes",
+      "id": "screw-holes",
+      "name": "Screw holes",
+      "color": "#8250ff"
+    },
+    {
+      "kind": "holes",
+      "id": "menu-buttons",
+      "name": "Menu Buttons",
+      "color": "#009646"
+    },
+    {
+      "kind": "holes",
+      "id": "display",
+      "name": "Display",
+      "color": "#ff8c00"
+    },
+    {
+      "kind": "holes",
+      "id": "action-buttons",
+      "name": "Action Buttons",
+      "color": "#00aaff"
+    },
+    {
+      "kind": "outline",
+      "id": "outline",
+      "name": "Outline",
+      "color": "#ff00ff"
+    }
+  ],
+  "variables": [
+    {
+      "name": "outline_width",
+      "kind": "length",
+      "value": 295.2
+    },
+    {
+      "name": "outline_height",
+      "kind": "length",
+      "value": 195.49571
+    },
+    {
+      "name": "outline_radius",
+      "kind": "length",
+      "value": 9.5
+    },
+    {
+      "name": "action_button_diameter",
+      "kind": "length",
+      "value": 28.7
+    },
+    {
+      "name": "display_width",
+      "kind": "length",
+      "value": 24.0
+    },
+    {
+      "name": "display_height",
+      "kind": "length",
+      "value": 12.8
+    },
+    {
+      "name": "display_radius",
+      "kind": "length",
+      "value": 1.6
+    },
+    {
+      "name": "menu_button_diameter",
+      "kind": "length",
+      "value": 7.9
+    },
+    {
+      "name": "screw_hole_diameter",
+      "kind": "length",
+      "value": 3.9
+    }
+  ],
+  "bindings": {
+    "action-buttons-1": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-10": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-11": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-12": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-13": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-14": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-15": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-16": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-2": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-3": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-4": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-5": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-6": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-7": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-8": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "action-buttons-9": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
+    },
+    "display-1": {
+      "width": "display_width",
+      "height": "display_height",
+      "corner_radius": "display_radius"
+    },
+    "menu-buttons-1": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "menu-buttons-2": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "menu-buttons-3": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "menu-buttons-4": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "menu-buttons-5": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "outline-1": {
+      "width": "outline_width",
+      "height": "outline_height",
+      "corner_radius": "outline_radius"
+    },
+    "screw-holes-1": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-2": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-3": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-4": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-5": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-6": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-7": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-8": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    },
+    "screw-holes-9": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
+    }
+  },
+  "bindings_origin": [
+    0.89997864,
+    7.3367996
+  ],
+  "reference": {
+    "file": "reference.png",
+    "center": [
+      147.60002,
+      97.6632
+    ],
+    "size": [
+      315.97662,
+      215.98509
+    ],
+    "rotation": 0.0,
+    "opacity": 1.0,
+    "visible": true
+  }
+}

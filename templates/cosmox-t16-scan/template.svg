@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="295.2mm" height="195.4957mm" viewBox="0 0 295.2 195.4957">
+  <g id="outline" inkscape:groupmode="layer" inkscape:label="Outline" fill="none" stroke="#ff00ff" stroke-width="0.3">
+    <path id="outline-1" d="M 9.5 0 L 285.7 0 A 9.5 9.5 0 0 1 295.2 9.5 L 295.2 185.9957 A 9.5 9.5 0 0 1 285.7 195.4957 L 9.5 195.4957 A 9.5 9.5 0 0 1 0 185.9957 L 0 9.5 A 9.5 9.5 0 0 1 9.5 0 Z"/>
+  </g>
+  <g id="action-buttons" inkscape:groupmode="layer" inkscape:label="Action Buttons" fill="none" stroke="#00aaff" stroke-width="0.3">
+    <circle id="action-buttons-1" cx="116.0616" cy="74.2952" r="14.35"/>
+    <circle id="action-buttons-2" cx="241.6225" cy="51.8161" r="14.35"/>
+    <circle id="action-buttons-3" cx="173.2541" cy="80.3912" r="14.35"/>
+    <circle id="action-buttons-4" cx="143.3243" cy="93.4722" r="14.35"/>
+    <circle id="action-buttons-5" cx="149.9284" cy="28.0671" r="14.35"/>
+    <circle id="action-buttons-6" cx="176.2174" cy="47.8368" r="14.35"/>
+    <circle id="action-buttons-7" cx="209.0258" cy="48.6411" r="14.35"/>
+    <circle id="action-buttons-8" cx="53.6622" cy="60.1558" r="14.35"/>
+    <circle id="action-buttons-9" cx="238.6592" cy="84.4552" r="14.35"/>
+    <circle id="action-buttons-10" cx="99.8479" cy="125.2223" r="14.35"/>
+    <circle id="action-buttons-11" cx="93.6673" cy="29.2524" r="14.35"/>
+    <circle id="action-buttons-12" cx="86.4282" cy="60.7908" r="14.35"/>
+    <circle id="action-buttons-13" cx="146.076" cy="60.8331" r="14.35"/>
+    <circle id="action-buttons-14" cx="169.6134" cy="112.9032" r="14.35"/>
+    <circle id="action-buttons-15" cx="131.3863" cy="133.6043" r="14.35"/>
+    <circle id="action-buttons-16" cx="206.0201" cy="81.1108" r="14.35"/>
+  </g>
+  <g id="display" inkscape:groupmode="layer" inkscape:label="Display" fill="none" stroke="#ff8c00" stroke-width="0.3">
+    <path id="display-1" d="M 41.2302 10.4487 L 62.0302 10.4487 A 1.6 1.6 0 0 1 63.6302 12.0487 L 63.6302 21.6487 A 1.6 1.6 0 0 1 62.0302 23.2487 L 41.2302 23.2487 A 1.6 1.6 0 0 1 39.6302 21.6487 L 39.6302 12.0487 A 1.6 1.6 0 0 1 41.2302 10.4487 Z"/>
+  </g>
+  <g id="menu-buttons" inkscape:groupmode="layer" inkscape:label="Menu Buttons" fill="none" stroke="#009646" stroke-width="0.3">
+    <circle id="menu-buttons-1" cx="235.5265" cy="9.652" r="3.95"/>
+    <circle id="menu-buttons-2" cx="25.5528" cy="9.8214" r="3.95"/>
+    <circle id="menu-buttons-3" cx="269.5202" cy="9.652" r="3.95"/>
+    <circle id="menu-buttons-4" cx="252.5022" cy="9.7367" r="3.95"/>
+    <circle id="menu-buttons-5" cx="218.5085" cy="9.652" r="3.95"/>
+  </g>
+  <g id="screw-holes" inkscape:groupmode="layer" inkscape:label="Screw holes" fill="none" stroke="#8250ff" stroke-width="0.3">
+    <circle id="screw-holes-1" cx="167.5391" cy="9.6944" r="1.95"/>
+    <circle id="screw-holes-2" cx="285.3106" cy="185.4627" r="1.95"/>
+    <circle id="screw-holes-3" cx="9.5931" cy="97.8325" r="1.95"/>
+    <circle id="screw-holes-4" cx="127.534" cy="9.7367" r="1.95"/>
+    <circle id="screw-holes-5" cx="285.48" cy="9.7367" r="1.95"/>
+    <circle id="screw-holes-6" cx="285.6493" cy="97.7055" r="1.95"/>
+    <circle id="screw-holes-7" cx="147.5577" cy="185.6744" r="1.95"/>
+    <circle id="screw-holes-8" cx="9.6354" cy="9.8637" r="1.95"/>
+    <circle id="screw-holes-9" cx="9.5508" cy="185.632" r="1.95"/>
+  </g>
+</svg>
