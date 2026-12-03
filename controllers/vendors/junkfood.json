@@ -1,0 +1,40 @@
+{
+  "id": "junkfood",
+  "name": "Junkfood Custom Arcades",
+  "country": "US",
+  "models": [
+    {
+      "id": "junkfood-slider",
+      "name": "Slider",
+      "type": "hybrid",
+      "platforms": [
+        "PS5",
+        "Xbox Series X|S",
+        "Switch",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "Modular lever/leverless layouts",
+      "sources": [
+        "https://www.notebookcheck.net/This-modular-arcade-controller-can-switch-from-lever-to-leverless.1326186.0.html"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "junkfood-snack-box-micro",
+      "name": "Snack Box Micro",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "Xbox Series X|S",
+        "Switch",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Compact; several editions",
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

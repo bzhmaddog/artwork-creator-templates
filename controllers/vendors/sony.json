@@ -1,0 +1,23 @@
+{
+  "id": "sony",
+  "name": "Sony Interactive Entertainment",
+  "country": "JP",
+  "models": [
+    {
+      "id": "sony-flexstrike-wireless-fight-stick",
+      "name": "FlexStrike Wireless Fight Stick",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "First first-party PlayStation stick; ex-Project Defiant",
+      "sources": [
+        "https://www.techradar.com/gaming/sony-says-its-new-flexstrike-wireless-fight-stick-is-designed-for-beginners-and-those-who-grew-up-with-gamepads-because-they-deserve-a-shot-we-think-the-market-is-actually-pretty-well-served-already-for-people-who-already-know-and-love-fight-sticks",
+        "https://www.kitguru.net/?p=707440"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}

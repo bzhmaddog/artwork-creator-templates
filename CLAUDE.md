@@ -17,6 +17,10 @@ and docs/design.md describe everything; the rules that matter most:
   editor, not here.
 - **Releasing**: `make release TEMPLATE=<id> MSG="..."` (tags and pushes; ask before running
   it). One tag per push.
+- **The controllers database** (`controllers/vendors/<id>.json`, one file per vendor):
+  checked by `scripts/controllers.py` against `controllers/schema/vendor.schema.json`,
+  published merged as `controllers.json` by the Pages workflow. Model ids are permanent;
+  `make fmt` sorts and formats the files. Its rules: `controllers/README.md`.
 - **The page** (`site/`): plain HTML and a classic script, no build step; values from the
   index only go through `textContent` and checked URLs. `make serve` previews it with the
   working tree's templates.

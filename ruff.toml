@@ -19,4 +19,4 @@ select = [
 
 [lint.isort]
 # The tests import the scripts as top-level modules (tests/__init__.py puts scripts/ on the path).
-known-first-party = ["template_index", "thumbnail", "tests"]
+known-first-party = ["controllers", "template_index", "thumbnail", "tests"]

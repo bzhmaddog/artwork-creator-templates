@@ -1,0 +1,68 @@
+{
+  "id": "sega",
+  "name": "Sega",
+  "country": "JP",
+  "models": [
+    {
+      "id": "sega-arcade-power-stick",
+      "name": "Arcade Power Stick",
+      "type": "arcade_stick",
+      "platforms": [
+        "Mega Drive/Genesis"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "sega-arcade-stick-dreamcast",
+      "name": "Arcade Stick (Dreamcast)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Dreamcast"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "sega-astro-city-mini-arcade-stick",
+      "name": "Astro City Mini Arcade Stick",
+      "type": "arcade_stick",
+      "platforms": [
+        "Standalone",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "sega-virtua-stick",
+      "name": "Virtua Stick",
+      "type": "arcade_stick",
+      "platforms": [
+        "Saturn"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "sega-virtua-stick-high-grade",
+      "name": "Virtua Stick High Grade",
+      "type": "arcade_stick",
+      "platforms": [
+        "Saturn"
+      ],
+      "year": null,
+      "notes": "Sanwa parts",
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

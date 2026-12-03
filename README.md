@@ -28,6 +28,14 @@ Make or edit a template in the app's template editor, which checks its geometry,
 its folder here. The thumbnail is drawn by the release (`scripts/thumbnail.py`); none is
 added by hand.
 
+## The controllers database
+
+`controllers/` lists arcade sticks and leverless controllers by vendor, one JSON file per
+vendor (`controllers/vendors/<id>.json`), checked against `controllers/schema/vendor.schema.json`.
+The site publishes them merged, at
+https://bzhmaddog.github.io/artwork-creator-templates/controllers.json. Its rules and how to
+add to it: [controllers/README.md](controllers/README.md).
+
 ## Submitting a template
 
 Anyone can submit a template, new or a fix to one already here, by pull request:
@@ -82,6 +90,7 @@ make install    # .venv with Pillow, ruff and mypy (Python 3.11+), and the pre-c
 make check      # validate, lint, test: what CI runs
 make coverage   # the tests with coverage, into coverage/ (what SonarQube Cloud gets)
 make serve      # the site with the working tree's templates, at http://127.0.0.1:8766/
+make fmt        # format the Python code, sort and format the controllers database
 make thumbnail TEMPLATE=cosmox-t16   # draw a thumbnail into dist/
 ```
 

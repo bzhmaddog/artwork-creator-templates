@@ -1,0 +1,205 @@
+{
+  "id": "qanba",
+  "name": "Qanba",
+  "country": "CN",
+  "models": [
+    {
+      "id": "qanba-carbon",
+      "name": "Carbon",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS3",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-crystal",
+      "name": "Crystal",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Transparent top",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-dragon",
+      "name": "Dragon",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "Xbox One",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-drone",
+      "name": "Drone",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Budget",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-drone-2",
+      "name": "Drone 2",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-gravity",
+      "name": "Gravity",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Mechanical key-switch buttons",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-obsidian",
+      "name": "Obsidian",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-obsidian-2",
+      "name": "Obsidian 2",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-pearl",
+      "name": "Pearl",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-q1",
+      "name": "Q1",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS3",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-q4-raf",
+      "name": "Q4 RAF",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS3",
+        "Xbox 360",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "qanba-r1-b-ruby",
+      "name": "R1-B Ruby",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": null,
+      "sources": [
+        "https://thearcadestick.com/top-hitboxes/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "qanba-sapphire",
+      "name": "Sapphire",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": "18 buttons",
+      "sources": [
+        "https://thearcadestick.com/top-hitboxes/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "qanba-titan",
+      "name": "Titan",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Wireless",
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

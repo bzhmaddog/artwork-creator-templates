@@ -1,0 +1,21 @@
+{
+  "id": "battlehut",
+  "name": "BattleHut",
+  "country": null,
+  "models": [
+    {
+      "id": "battlehut-v16b",
+      "name": "V16B",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": "BattleHut",
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}
