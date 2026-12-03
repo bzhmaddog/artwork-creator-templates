@@ -1,0 +1,19 @@
+{
+  "id": "capcom",
+  "name": "Capcom",
+  "country": "JP",
+  "models": [
+    {
+      "id": "capcom-capcom-power-stick-fighter",
+      "name": "Capcom Power Stick Fighter",
+      "type": "arcade_stick",
+      "platforms": [
+        "SNES"
+      ],
+      "year": null,
+      "notes": "Retro",
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

@@ -6,12 +6,12 @@
 #   make install      a .venv with requirements-dev.txt (Pillow, ruff, mypy)
 #   make check        everything CI checks: validate, lint, test
 #   make validate     fetch the release tags, then check every template and templates.json,
-#                     and that the scripts compile
+#                     the controllers database (controllers/), and that the scripts compile
 #   make lint         ruff, ruff format --check, mypy
 #   make test         the scripts' tests (tests/)
 #   make coverage     the tests with coverage: coverage/python.xml (for SonarQube Cloud) and
 #                     coverage/html/
-#   make fmt          format the Python code
+#   make fmt          format the Python code, sort and format the controllers database
 #   make thumbnail TEMPLATE=cosmox-t16
 #                     draw a template's thumbnail into dist/, as a release does
 #   make serve        the browsing page of the working tree's templates, released or not,
@@ -27,6 +27,7 @@
 # .venv's Python when there is one (make install makes it), which has Pillow and the tools.
 PYTHON  ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 INDEX   := $(PYTHON) scripts/template_index.py
+CONTROLLERS := $(PYTHON) scripts/controllers.py
 RUFF    ?= $(PYTHON) -m ruff
 COVERAGE ?= $(PYTHON) -m coverage
 MYPY    ?= $(PYTHON) -m mypy
@@ -65,6 +66,7 @@ fetch-tags:
 
 validate: fetch-tags
 	$(INDEX) validate
+	$(CONTROLLERS) validate
 	$(PYTHON) -m py_compile scripts/*.py tests/*.py
 
 lint:
@@ -87,6 +89,7 @@ coverage:
 fmt:
 	$(RUFF) check --fix .
 	$(RUFF) format .
+	$(CONTROLLERS) fix
 
 thumbnail:
 	@test -n "$(TEMPLATE)" || { echo 'usage: make thumbnail TEMPLATE=<folder in templates/>'; exit 1; }
@@ -95,6 +98,7 @@ thumbnail:
 
 serve:
 	$(INDEX) preview $(PREVIEW)
+	$(CONTROLLERS) build $(PREVIEW)/controllers.json
 	$(INDEX) serve $(PREVIEW) --port $(SERVE_PORT)
 
 # An annotated tag <template>-<version>; its message becomes the version's "changes" in

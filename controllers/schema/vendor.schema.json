@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bzhmaddog/artwork-creator-templates/blob/main/controllers/schema/vendor.schema.json",
+  "title": "Vendor file (vendors/<id>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "country", "models"],
+  "properties": {
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "country": {
+      "description": "ISO 3166-1 alpha-2 code of the vendor's home country, or null if unknown",
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{2}$"
+    },
+    "parent": { "description": "Parent company, if any", "type": "string", "minLength": 1 },
+    "aliases": {
+      "description": "Other names or sub-brands the vendor sells under",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "notes": { "type": ["string", "null"] },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/model" }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "platform": {
+      "enum": [
+        "NES", "SNES", "Mega Drive/Genesis", "Neo Geo AES", "Saturn", "Dreamcast", "GameCube",
+        "PS1", "PS2", "PS3", "PS4", "PS5",
+        "Xbox", "Xbox 360", "Xbox One", "Xbox Series X|S",
+        "Switch", "Switch 2",
+        "PC", "macOS", "Android", "iOS",
+        "Standalone",
+        "Multi (via adapter)", "Multi (via firmware)"
+      ],
+      "description": "'Xbox' means the original 2001 console only. 'Standalone' = plug-and-play device with built-in games. 'Multi (via firmware)' = depends on the PCB/firmware fitted (e.g. GP2040-CE, Brook)."
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "type", "platforms", "year", "notes", "sources", "last_checked"],
+      "properties": {
+        "id": {
+          "description": "Stable identifier: <vendor id>-<model slug>. Never change it once published, even if the name changes.",
+          "$ref": "#/$defs/slug"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["arcade_stick", "leverless", "hybrid"] },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/platform" }
+        },
+        "year": {
+          "description": "First release year, or null when not confirmed",
+          "type": ["integer", "null"],
+          "minimum": 1970,
+          "maximum": 2100
+        },
+        "notes": { "type": ["string", "null"] },
+        "sources": {
+          "description": "URLs that back the facts in this entry",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "uri", "pattern": "^https?://" }
+        },
+        "last_checked": {
+          "description": "Date the entry was last checked against its sources (YYYY-MM-DD), or null if never",
+          "type": ["string", "null"],
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

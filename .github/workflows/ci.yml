@@ -1,5 +1,6 @@
 # Checks every change: the templates and templates.json (make validate, with the tags, so
-# a released template whose files changed without a new version is caught), the scripts'
+# a released template whose files changed without a new version is caught), the
+# controllers database (controllers/), the scripts'
 # lint and types, and their tests.
 name: CI
 

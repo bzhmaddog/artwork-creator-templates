@@ -1,0 +1,21 @@
+{
+  "id": "gamesir",
+  "name": "GameSir",
+  "country": "CN",
+  "models": [
+    {
+      "id": "gamesir-delta-x7",
+      "name": "Delta-X7",
+      "type": "leverless",
+      "platforms": [
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "Touch display, 8K polling; platforms to verify",
+      "sources": [
+        "https://www.notebookcheck.net/GameSir-teases-a-superior-rival-to-8BitDo-s-Arcade-Controller.1242260.0.html"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "id": "mad-catz",
+  "name": "Mad Catz",
+  "country": "US",
+  "models": [
+    {
+      "id": "mad-catz-arcade-fightstick-alpha",
+      "name": "Arcade FightStick Alpha",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3"
+      ],
+      "year": 2016,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-arcade-fightstick-pro",
+      "name": "Arcade FightStick PRO",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": null,
+      "notes": "MvC3 / SFxT editions",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-arcade-fightstick-tournament-edition-2-plus-te2-plus",
+      "name": "Arcade FightStick Tournament Edition 2+ (TE2+)",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-arcade-fightstick-tournament-edition-2-te2",
+      "name": "Arcade FightStick Tournament Edition 2 (TE2)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox One"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-arcade-fightstick-tournament-edition-s-plus-te-s-plus",
+      "name": "Arcade FightStick Tournament Edition S+ (TE S+)",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PS3"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-arcade-fightstick-tournament-edition-s-te-s",
+      "name": "Arcade FightStick Tournament Edition S (TE S)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-brawlstick",
+      "name": "Brawlstick",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": null,
+      "notes": "Budget",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-ego-arcade-fightstick",
+      "name": "EGO Arcade FightStick",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "Xbox One",
+        "Switch",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Multi-platform",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-marvel-vs-capcom-3-arcade-fightstick-tournament-edition",
+      "name": "Marvel vs. Capcom 3 Arcade FightStick Tournament Edition",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": 2011,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-soulcalibur-v-arcade-fightstick-souledition",
+      "name": "SoulCalibur V Arcade FightStick SoulEdition",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": 2012,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-street-fighter-iv-arcade-fightstick-tournament-edition-te",
+      "name": "Street Fighter IV Arcade FightStick Tournament Edition (TE)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": 2009,
+      "notes": "Sanwa parts; very common modding base",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-street-fighter-iv-fightstick-standard-edition",
+      "name": "Street Fighter IV FightStick (Standard Edition)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": 2009,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-super-street-fighter-iv-arcade-fightstick-tournament-edition",
+      "name": "Super Street Fighter IV Arcade FightStick Tournament Edition",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360",
+        "PS3"
+      ],
+      "year": 2010,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mad-catz-t-e-3-tournament-edition-3",
+      "name": "T.E.3 (Tournament Edition 3)",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "Xbox One",
+        "Switch",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

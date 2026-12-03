@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks the templates as they will be committed, before each commit: the staged files, not
+# Checks the templates and the controllers database as they will be committed, before each commit: the staged files, not
 # the working tree's, so a file a template doesn't use (one its template.json doesn't name)
 # can't be committed, while one left unstaged doesn't stop the commit.
 # Installed by `make install` (or `make hooks`); skip once with `git commit --no-verify`.
@@ -16,5 +16,9 @@ git checkout-index --all --prefix="$tmp/"
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
 "$python" "$tmp/scripts/template_index.py" validate || {
     echo "pre-commit: the staged templates don't validate; fix them, or unstage what isn't theirs." >&2
+    exit 1
+}
+"$python" "$tmp/scripts/controllers.py" validate || {
+    echo "pre-commit: the staged controllers database doesn't validate (make fmt fixes the format)." >&2
     exit 1
 }

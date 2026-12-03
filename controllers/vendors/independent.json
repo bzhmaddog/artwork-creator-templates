@@ -1,0 +1,78 @@
+{
+  "id": "independent",
+  "name": "Independent / maker not yet attributed",
+  "country": null,
+  "notes": "Holding area: move each model to its real vendor file once identified.",
+  "models": [
+    {
+      "id": "independent-li-teras",
+      "name": "LI.TERAS",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": "Modular",
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "independent-prism",
+      "name": "Prism",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "independent-the-schism",
+      "name": "The Schism",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "independent-vertibox",
+      "name": "Vertibox",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": "Ergonomic",
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "independent-yamacon",
+      "name": "Yamacon",
+      "type": "leverless",
+      "platforms": [
+        "Multi (via firmware)"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}

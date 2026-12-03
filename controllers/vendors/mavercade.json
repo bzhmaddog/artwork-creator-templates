@@ -1,0 +1,39 @@
+{
+  "id": "mavercade",
+  "name": "Mavercade",
+  "country": "CA",
+  "models": [
+    {
+      "id": "mavercade-keebwarrior",
+      "name": "KeebWarrior",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "Switch",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Keyboard-switch based",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "mavercade-keebwarrior-s3",
+      "name": "KeebWarrior-S3",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "Switch",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Ergonomic",
+      "sources": [
+        "https://thearcadestick.com/top-ergonomic-controllers/"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}

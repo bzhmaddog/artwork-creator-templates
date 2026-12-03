@@ -1,0 +1,81 @@
+{
+  "id": "victrix",
+  "name": "Victrix",
+  "country": "US",
+  "parent": "Turtle Beach",
+  "aliases": [
+    "PDP Victrix"
+  ],
+  "models": [
+    {
+      "id": "victrix-pro-fs",
+      "name": "Pro FS",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "year": 2018,
+      "notes": "Aluminium case",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "victrix-pro-fs-12",
+      "name": "Pro FS-12",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": "12-button",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "victrix-pro-fs-ps5",
+      "name": "Pro FS (PS5)",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Many licensed editions (Tekken 8, MK1, SF6...)",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "victrix-pro-ko-leverless-fight-stick",
+      "name": "Pro KO Leverless Fight Stick",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": 2025,
+      "notes": "Also an Xbox version",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "victrix-pro-ko-leverless-fight-stick-street-fighter-ii-champion-edition",
+      "name": "Pro KO Leverless Fight Stick – Street Fighter II: Champion Edition",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "Licensed edition",
+      "sources": [
+        "https://www.notebookcheck.net/Turtle-Beach-announces-the-Street-Fighter-II-themed-Victrix-Pro-KO-Leverless-Fight-Stick.1248102.0.html"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}

@@ -21,15 +21,17 @@ templates/
     thumbnail.jpg        (ignored: the release draws its own)
     README.md            (optional: source of the measurements, notes)
 templates.json           the index, updated by the "Index" pull requests
+controllers/             the controllers database: vendors/<id>.json, schema/ (its README)
 scripts/
   template_index.py      checks, release steps, index pull request, Pages assets, preview
   thumbnail.py           draws a template's thumbnail (Pillow)
+  controllers.py         checks, formats and merges the controllers database
 tests/                   the scripts' tests (make test)
 Makefile                 make check, make serve, make tag, make release
 .github/workflows/
   ci.yml                 validate, lint and test on every push and pull request
   release.yml            on a tag: zip, release, index pull request
-  pages.yml              publishes templates.json and a browse page
+  pages.yml              publishes templates.json, controllers.json and a browse page
   authors.yml            asks a template's author to review a pull request changing it
   sonar.yml              SonarQube Cloud analysis, with the scripts' test coverage
 site/                    the browse page (like the plugins repository's)
@@ -188,6 +190,9 @@ card per entry; no build step):
   Release assets can't be used in an `<img>` directly: GitHub serves them as
   `application/octet-stream` from another domain, which browsers won't show inline.
   The index keeps the release URLs for the app, which reads bytes and doesn't mind.
+- The controllers database (`controllers/vendors/`) is published merged, as
+  `controllers.json` at the site's root (`controllers.py build`), checked first like the
+  templates. It is for the app, which will read it; the page doesn't use it.
 - `make serve` builds the same site from the working tree (each template at its folder's
   version, released or not, with its zip and thumbnail) and serves it at
   `http://127.0.0.1:8766/`, to see a template as the site will show it before releasing it.

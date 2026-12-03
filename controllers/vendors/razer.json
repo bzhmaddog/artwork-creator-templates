@@ -1,0 +1,88 @@
+{
+  "id": "razer",
+  "name": "Razer",
+  "country": "US",
+  "models": [
+    {
+      "id": "razer-atrox",
+      "name": "Atrox",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox 360"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "razer-atrox-xbox-one",
+      "name": "Atrox (Xbox One)",
+      "type": "arcade_stick",
+      "platforms": [
+        "Xbox One",
+        "PC"
+      ],
+      "year": null,
+      "notes": "Opens for modding",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "razer-kitsune",
+      "name": "Kitsune",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC"
+      ],
+      "year": 2023,
+      "notes": "Optical switches; Chun-Li edition",
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "razer-kitsune-ryu-edition",
+      "name": "Kitsune – Ryu Edition",
+      "type": "leverless",
+      "platforms": [
+        "PS5",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "EVO 2026 limited edition",
+      "sources": [
+        "https://razer.com/newsroom/product-news/kitsune-ryu-edition",
+        "https://www.kitguru.net/?p=740461"
+      ],
+      "last_checked": "2026-12-03"
+    },
+    {
+      "id": "razer-panthera",
+      "name": "Panthera",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    },
+    {
+      "id": "razer-panthera-evo",
+      "name": "Panthera Evo",
+      "type": "arcade_stick",
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "year": null,
+      "notes": null,
+      "sources": [],
+      "last_checked": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hyperx",
+  "name": "HyperX",
+  "country": "US",
+  "models": [
+    {
+      "id": "hyperx-clutch-tachi",
+      "name": "Clutch Tachi",
+      "type": "leverless",
+      "platforms": [
+        "Xbox Series X|S",
+        "Xbox One",
+        "PC"
+      ],
+      "year": 2026,
+      "notes": "TMR switches; shown at CES 2026",
+      "sources": [
+        "https://www.windowscentral.com/gaming/xbox/hyperx-clutch-tachi-announcement-ces-2026"
+      ],
+      "last_checked": "2026-12-03"
+    }
+  ]
+}
