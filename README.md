@@ -72,8 +72,8 @@ or photo ships with the template: include one only if you made it or may share i
 
 A template's author is whoever submitted its first version (its folder's history). A pull
 request that changes someone else's template should say why (a wrong measurement, a new
-revision of the controller...): a workflow asks the template's author to review it, and the
-maintainer waits a week for their answer before deciding.
+revision of the controller...): the maintainer asks the template's author to review it, and
+waits a week for their answer before deciding.
 
 The maintainer reviews the pull request, opens the template in the template editor, merges
 it and releases it; you don't tag anything. Later, a "New template" form and the app's
