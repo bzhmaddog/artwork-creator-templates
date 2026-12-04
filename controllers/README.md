@@ -7,8 +7,9 @@ workflow, on each push to `main` that changes this folder).
 ## Layout
 
 ```
-vendors/<vendor id>.json     one file per vendor: edit these
-schema/vendor.schema.json    the JSON Schema every vendor file must pass
+vendors/<vendor id>.json          one file per vendor: edit these
+schema/vendor.schema.json         the JSON Schema every vendor file must pass
+schema/controllers.schema.json    the JSON Schema of the published file (controllers.json)
 ```
 
 `scripts/controllers.py` checks, formats and merges them (standard library only):
@@ -20,7 +21,9 @@ make serve      # the site, with its controllers.json, at http://127.0.0.1:8766/
 ```
 
 The published file is `{"format": 1, "generated": "<date>", "vendors": [<each vendor file>]}`,
-vendors in file name order.
+vendors in file name order. `schema/controllers.schema.json` describes it (each vendor by
+`vendor.schema.json`): it is what the app and the site read, and the build writes it only
+once it passes.
 
 ## Rules
 

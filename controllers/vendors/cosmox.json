@@ -1,13 +1,14 @@
 {
-  "id": "haute42",
-  "name": "Haute42",
+  "id": "cosmox",
+  "name": "Cosmox",
   "country": "HK",
   "aliases": [
+    "Haute42",
     "Retro+"
   ],
   "models": [
     {
-      "id": "haute42-c-at",
+      "id": "cosmox-c-at",
       "name": "C-AT",
       "type": "leverless",
       "platforms": [
@@ -24,7 +25,7 @@
       "last_checked": "2026-12-03"
     },
     {
-      "id": "haute42-c16",
+      "id": "cosmox-c16",
       "name": "C16",
       "type": "leverless",
       "platforms": [
@@ -41,7 +42,7 @@
       "last_checked": "2026-12-03"
     },
     {
-      "id": "haute42-g16",
+      "id": "cosmox-g16",
       "name": "G16",
       "type": "leverless",
       "platforms": [
@@ -56,7 +57,7 @@
       "last_checked": null
     },
     {
-      "id": "haute42-hautebox-zero",
+      "id": "cosmox-hautebox-zero",
       "name": "HauteBox Zero",
       "type": "leverless",
       "platforms": [
@@ -73,7 +74,7 @@
       "last_checked": "2026-12-03"
     },
     {
-      "id": "haute42-m-ultra-gen2",
+      "id": "cosmox-m-ultra-gen2",
       "name": "M Ultra Gen2",
       "type": "leverless",
       "platforms": [
@@ -90,7 +91,7 @@
       "last_checked": "2026-12-03"
     },
     {
-      "id": "haute42-m16",
+      "id": "cosmox-m16",
       "name": "M16",
       "type": "leverless",
       "platforms": [
@@ -105,7 +106,7 @@
       "last_checked": null
     },
     {
-      "id": "haute42-retro-plus-hautebox-one",
+      "id": "cosmox-retro-plus-hautebox-one",
       "name": "Retro+ HauteBox One",
       "type": "hybrid",
       "platforms": [
@@ -121,7 +122,7 @@
       "last_checked": "2026-12-03"
     },
     {
-      "id": "haute42-t16",
+      "id": "cosmox-t16",
       "name": "T16",
       "type": "leverless",
       "platforms": [

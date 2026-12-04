@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bzhmaddog/artwork-creator-templates/blob/main/controllers/schema/controllers.schema.json",
+  "title": "The published controllers database (controllers.json)",
+  "description": "Every vendor file merged into one, as the site publishes it next to templates.json; the app and the site read it. Written by scripts/controllers.py build.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "generated",
+    "vendors"
+  ],
+  "properties": {
+    "format": {
+      "description": "The file's format; a reader refuses another one",
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "generated": {
+      "description": "The day it was built",
+      "type": "string",
+      "format": "date"
+    },
+    "vendors": {
+      "description": "Every vendor file, in file name order",
+      "type": "array",
+      "items": {
+        "$ref": "vendor.schema.json"
+      }
+    }
+  }
+}

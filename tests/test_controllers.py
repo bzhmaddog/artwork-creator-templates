@@ -37,13 +37,12 @@ def vendor(vid="acme", models=None, **changes):
 
 
 class Database:
-    """A copy of the repository's schema, with the vendor files given."""
+    """A copy of the repository's schemas, with the vendor files given."""
 
     def __init__(self, test, *vendors, raw=None):
         self.root = Path(tempfile.mkdtemp())
         test.addCleanup(shutil.rmtree, self.root)
-        (self.root / "schema").mkdir()
-        shutil.copy(controllers.DATABASE / controllers.SCHEMA, self.root / controllers.SCHEMA)
+        shutil.copytree(controllers.DATABASE / "schema", self.root / "schema")
         (self.root / "vendors").mkdir()
         for v in vendors:
             self.write(f"{v['id']}.json", controllers.canonical(v))
@@ -67,6 +66,10 @@ def run(*argv):
 class RepositoryTest(unittest.TestCase):
     def test_the_database_is_valid(self):
         self.assertEqual(controllers.problems(controllers.DATABASE), [])
+
+    def test_the_published_file_passes_its_schema(self):
+        data = controllers.merged(controllers.DATABASE)
+        self.assertEqual(controllers.merged_problems(controllers.DATABASE, data), [])
 
 
 class SchemaTest(unittest.TestCase):
@@ -119,6 +122,22 @@ class SchemaTest(unittest.TestCase):
         schema = {"$defs": {"n": {"type": "integer"}}, "properties": {"a": {"$ref": "#/$defs/n"}}}
         self.assertEqual(self.errors(schema, {"a": 1}), [])
         self.assertEqual(len(self.errors(schema, {"a": "1"})), 1)
+
+    def test_references_to_another_schema_of_its_folder(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        # The other schema's own local references are its own.
+        other = {"$defs": {"n": {"type": "integer"}}, "properties": {"a": {"$ref": "#/$defs/n"}}}
+        (folder / "other.json").write_text(json.dumps(other), encoding="utf-8")
+        schema = controllers.Schema({"$defs": {"n": {"type": "string"}}, "items": {"$ref": "other.json"}}, folder)
+        self.assertEqual(list(schema.errors([{"a": 1}])), [])
+        self.assertEqual(list(schema.errors([{"a": 1}, {"a": "1"}])), [("1/a", "'1' is not of type integer")])
+        for ref in ("missing.json", "../other.json", "other.json#/$defs/n"):
+            with self.subTest(ref=ref), self.assertRaises(controllers.Error):
+                controllers.Schema({"$ref": ref}, folder)
+        # Without its folder, nothing to look in.
+        with self.assertRaises(controllers.Error):
+            controllers.Schema({"$ref": "other.json"})
 
     def test_unsupported_schemas_are_refused(self):
         schemas: tuple[dict[str, Any], ...] = (
@@ -219,6 +238,23 @@ class CommandsTest(unittest.TestCase):
         self.assertEqual(built["format"], controllers.FORMAT)
         self.assertEqual([v["id"] for v in built["vendors"]], ["acme", "zeta"])
         self.assertEqual(controllers.merged(db.root, TODAY)["generated"], "2026-06-01")
+
+    def test_build_writes_nothing_that_breaks_the_published_schema(self):
+        db = Database(self, vendor())
+        out = db.root / "controllers.json"
+        broken = {"format": 2, "generated": "today", "vendors": [vendor(), {"id": "x"}]}
+        original = controllers.merged
+        controllers.merged = lambda database, today=None: broken
+        self.addCleanup(setattr, controllers, "merged", original)
+        code, _, err = run("--database", str(db.root), "build", str(out))
+        self.assertEqual(code, 1)
+        self.assertFalse(out.exists())
+        for problem in (
+            "format: 2 is not one of",
+            "generated: 'today' is not a valid date",
+            "vendors/1: 'name' is a required",
+        ):
+            self.assertIn(problem, err)
 
     def test_build_refuses_an_invalid_database(self):
         db = Database(self, raw={"acme.json": "{"})

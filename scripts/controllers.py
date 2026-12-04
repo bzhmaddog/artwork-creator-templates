@@ -3,12 +3,13 @@
 
 Each vendor is a file controllers/vendors/<vendor id>.json, checked against
 controllers/schema/vendor.schema.json and by the rules below. The site publishes them merged
-into one file, controllers.json (the Pages workflow, make serve).
+into one file, controllers.json (the Pages workflow, make serve), which build checks against
+controllers/schema/controllers.schema.json before writing it.
 
   validate        check every vendor file (CI, make check); exit 1 on any problem
   fix             sort each file's models by id and rewrite it in the canonical format
                   (make fmt), then validate
-  build OUT       validate, then write the merged file to OUT
+  build OUT       validate, then write the merged file to OUT once it passes its schema
 
 The rules beyond the schema: a vendor's id is its file's name, a model's id starts with
 "<vendor id>-" and is unique in the database, models are sorted by id, a model checked
@@ -34,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "controllers"
 VENDORS = "vendors"
 SCHEMA = Path("schema") / "vendor.schema.json"
+# The published file's schema: what build writes, checked before it is written.
+MERGED_SCHEMA = Path("schema") / "controllers.schema.json"
 FORMAT = 1
 
 # Keywords that describe a schema without constraining the value.
@@ -89,10 +92,14 @@ FORMATS = {"date": is_date, "uri": is_uri}
 
 
 class Schema:
-    """A JSON Schema (draft 2020-12) limited to KEYWORDS, with local $refs ("#/$defs/...")."""
+    """A JSON Schema (draft 2020-12) limited to KEYWORDS, with local $refs ("#/$defs/...")
+    and, given the folder it is in, $refs to another whole schema of that folder
+    ("vendor.schema.json")."""
 
-    def __init__(self, root: dict[str, Any]):
+    def __init__(self, root: dict[str, Any], folder: Path | None = None):
         self.root = root
+        self.folder = folder
+        self._others: dict[str, Schema] = {}
         self._check(root, "#")
 
     def _check(self, node: Any, where: str) -> None:
@@ -109,7 +116,7 @@ class Schema:
         if "format" in node and node["format"] not in FORMATS:
             raise Error(f"schema {where}: unsupported format {node['format']!r}")
         if "$ref" in node:
-            self._resolve(node["$ref"])
+            self._target(node["$ref"])
         for key in ("properties", "$defs"):
             for name, sub in node.get(key, {}).items():
                 self._check(sub, f"{where}/{key}/{name}")
@@ -117,9 +124,23 @@ class Schema:
             if key in node:
                 self._check(node[key], f"{where}/{key}")
 
+    def _target(self, ref: str) -> "tuple[Schema, Any]":
+        """The schema `ref` points to: the one holding it (whose own local $refs it
+        follows) and its node."""
+        if ref.startswith("#/"):
+            return self, self._resolve(ref)
+        if self.folder is None or "#" in ref or "/" in ref or "\\" in ref or not ref.endswith(".json"):
+            raise Error(f"schema: only local references and whole schemas of its folder are supported, not {ref!r}")
+        if ref not in self._others:
+            try:
+                root = json.loads((self.folder / ref).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as e:
+                raise Error(f"schema: {ref!r}: {e}") from e
+            self._others[ref] = Schema(root, self.folder)
+        other = self._others[ref]
+        return other, other.root
+
     def _resolve(self, ref: str) -> Any:
-        if not ref.startswith("#/"):
-            raise Error(f"schema: only local references are supported, not {ref!r}")
         node: Any = self.root
         for part in ref[2:].split("/"):
             if not isinstance(node, dict) or part not in node:
@@ -137,7 +158,8 @@ class Schema:
             yield where, "is not allowed"
             return
         if "$ref" in node:
-            yield from self.errors(value, self._resolve(node["$ref"]), path)
+            owner, target = self._target(node["$ref"])
+            yield from owner.errors(value, target, path)
         if "type" in node:
             types = [node["type"]] if isinstance(node["type"], str) else node["type"]
             if not any(TYPES[t](value) for t in types):
@@ -211,11 +233,12 @@ def load_vendors(database: Path) -> list[tuple[Path, str, Any]]:
     return out
 
 
-def load_schema(database: Path) -> Schema:
+def load_schema(database: Path, name: Path = SCHEMA) -> Schema:
+    path = database / name
     try:
-        return Schema(json.loads((database / SCHEMA).read_text(encoding="utf-8")))
+        return Schema(json.loads(path.read_text(encoding="utf-8")), path.parent)
     except (OSError, json.JSONDecodeError) as e:
-        raise Error(f"{SCHEMA.as_posix()}: {e}") from e
+        raise Error(f"{name.as_posix()}: {e}") from e
 
 
 def fix(database: Path) -> list[Path]:
@@ -316,11 +339,22 @@ def cmd_fix(args: argparse.Namespace) -> None:
     cmd_validate(args)
 
 
+def merged_problems(database: Path, data: Any) -> list[str]:
+    """How the published file `data` breaks its schema, one line each."""
+    schema = load_schema(database, MERGED_SCHEMA)
+    return [f"{MERGED_SCHEMA.as_posix()}: {where}: {message}" for where, message in schema.errors(data)]
+
+
 def cmd_build(args: argparse.Namespace) -> None:
     cmd_validate(args)
+    data = merged(args.database)
+    # The file the app and the page read: never written unless it is what they expect.
+    errors = merged_problems(args.database, data)
+    if errors:
+        raise Error("\n".join(errors) + "\n\nthe merged file breaks its schema: not written")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(canonical(merged(args.database)), encoding="utf-8")
+    out.write_text(canonical(data), encoding="utf-8")
     print(f"built {out}")
 
 

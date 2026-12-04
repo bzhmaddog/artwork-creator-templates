@@ -1,8 +1,9 @@
 {
   "name": "T16 - from scanned reference",
   "vendor": "Cosmox",
-  "description": "A template for the T16 based on scan of the provided artwork",
-  "version": "1.1",
+  "model": "T16",
+  "description": "Built from a scanned reference of the provided artwork",
+  "version": "1.2",
   "page": {
     "size": "A4",
     "orientation": "landscape"

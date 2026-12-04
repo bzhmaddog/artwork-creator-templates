@@ -182,8 +182,18 @@ own.
 like the plugins repository's site (a static page that fetches the index and builds a
 card per entry; no build step):
 
-- A grid of cards: thumbnail, vendor, model and name, description, latest version. Grouped
-  or filtered by vendor; search by name, vendor, model or description.
+- A grid of cards: thumbnail, vendor, model and name, description, latest version.
+- A **Vendor** and a **Model** field narrow the list, as typed (the names starting with
+  it) or picked from their suggestions (a Bootstrap dropdown menu under the field, drawn
+  by the page rather than a `<datalist>`, so it follows the page's theme: Up and Down go
+  through it, Enter or a click takes a value, Esc closes it): every vendor and model of the controllers
+  database published next to the index (`controllers.json`), with templates or not, the
+  models being those of the vendor typed (all while none is); a model the vendor doesn't
+  make is cleared when the vendor changes. A vendor is also found by another name it sold
+  under (Haute42 for Cosmox). Without the database, only the vendors and models of the
+  templates are suggested, and vendors are found by name only. When nothing is left, the
+  page says "No templates match your filters." The search (name, vendor, model,
+  description) looks only among the templates they leave.
 - A template's page (`#<id>`): the thumbnail large, its description, the versions and
   what changed, a **Download** button (the zip, to import with Tools > Templates > Import
   template...), and how to install it from the app.
