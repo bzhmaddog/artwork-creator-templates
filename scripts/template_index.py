@@ -191,6 +191,9 @@ def config_errors(config, svg_groups, folder):
     ):
         errors.append("texts must map language codes to {English text: translation}")
     errors += engines_errors("engines", config)
+    # Set by the author when this version was printed and checked; the release copies it.
+    if "verified" in config and not isinstance(config["verified"], bool):
+        errors.append("verified must be true or false")
     return errors
 
 
@@ -358,6 +361,8 @@ def template_entry(t, files, changes=None, released=None):
     version = {"version": t["version"], "released": released or datetime.date.today().isoformat()}
     if changes:
         version["changes"] = changes
+    if t["config"].get("verified") is True:
+        version["verified"] = True
     if "engines" in t["config"]:
         version["engines"] = t["config"]["engines"]
     version.update({k: files[k] for k in ASSETS})
@@ -439,6 +444,66 @@ def cmd_merge(args):
     write_index(index)
     print(f"added {entry['id']} {new['version']} to templates.json")
     return entry
+
+
+def set_verified(v, verified):
+    """Marks version v of the index verified (or no longer), "verified" before its files as
+    the release writes them last."""
+    marked = {k: x for k, x in v.items() if k != "verified" and k not in ASSETS}
+    if verified:
+        marked["verified"] = True
+    marked.update({k: v[k] for k in ASSETS if k in v})
+    v.clear()
+    v.update(marked)
+
+
+def cmd_sync_details(args):
+    """Copies into templates.json the details of each template at its latest released version
+    (template.json's name, vendor, model and description), and marks that version verified
+    when template.json says so (a mark there is never removed: make mark-verified UNDO=1
+    does). Those change without a new version."""
+    index = read_index()
+    synced = []
+    for entry in index["templates"]:
+        folder = TEMPLATES / entry.get("id", "")
+        if not entry.get("id") or not (folder / CONFIG).is_file():
+            continue
+        t = read_template(folder)
+        if t["version"] != entry.get("latest"):
+            continue
+        config = t["config"]
+        details = {k: config[k] for k in DETAILS if config.get(k)}
+        version = next((v for v in entry["versions"] if v.get("version") == t["version"]), None)
+        verify = config.get("verified") is True and version is not None and version.get("verified") is not True
+        if all(entry.get(k) == details.get(k) for k in DETAILS) and not verify:
+            continue
+        rest = {k: v for k, v in entry.items() if k not in ("id", *DETAILS)}
+        entry.clear()
+        entry["id"] = t["id"]
+        entry.update(details)
+        entry.update(rest)
+        if verify:
+            set_verified(version, True)
+        synced.append(t["id"])
+    write_index(index)
+    print(f"templates.json: {', '.join(synced)} updated" if synced else "templates.json: nothing to update")
+
+
+def cmd_mark_verified(args):
+    """Marks a released version of a template verified in templates.json ("verified": true:
+    printed and checked on the controller, it fits), the latest unless args.version says
+    which; args.undo removes the mark. For a version found to fit after its release: a
+    release copies template.json's "verified" otherwise."""
+    index = read_index()
+    template = next((t for t in index["templates"] if t.get("id") == args.template), None)
+    version = args.version or (template or {}).get("latest")
+    v = next((v for v in (template or {}).get("versions", []) if v.get("version") == version), None)
+    if v is None:
+        which = f"{args.template} {version}" if version else args.template
+        raise Error(f"{which} is not in templates.json: only a released version can be verified")
+    set_verified(v, not args.undo)
+    write_index(index)
+    print(f"{args.template} {version}: {'no longer verified' if args.undo else 'verified'} in templates.json")
 
 
 def run(*cmd, capture=False, check=True):
@@ -572,22 +637,41 @@ def cmd_ping_authors(args):
     print(f"asked {', '.join(pings)}")
 
 
+def without_details(config):
+    """template.json's settings that make the template what it is: all but its details and
+    whether it is verified, which change without a new version."""
+    if not isinstance(config, dict):
+        return config
+    return {k: v for k, v in config.items() if k not in (*DETAILS, "verified")}
+
+
 def changed_since_release(template_id, version):
     """Whether templates/<id> differs from its release <id>-<version> (its tag), the
     working tree and its untracked files included; None when the tag isn't there to compare
-    with (a clone without tags)."""
+    with (a clone without tags). Only what makes the template counts: its drawing, its
+    reference and template.json's settings, not its details (name, vendor, model,
+    description), whether it is verified, or its README.md."""
     tag = f"{template_id}-{version}"
     found = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}"],
                            cwd=ROOT, capture_output=True, check=False)  # fmt: skip
     if found.returncode != 0:
         return None
     path = f"templates/{template_id}"
-    pathspec = ["--", path, f":(exclude){path}/{THUMBNAIL}"]
-    diff = subprocess.run(["git", "diff", "--quiet", tag, *pathspec], cwd=ROOT, capture_output=True, check=False)
-    if diff.returncode not in (0, 1):
+    pathspec = ["--", path, f":(exclude){path}/{THUMBNAIL}", f":(exclude){path}/{README}"]
+    diff = subprocess.run(["git", "diff", "--name-only", tag, *pathspec], cwd=ROOT, capture_output=True, check=False)
+    if diff.returncode != 0:
         raise Error(f"git diff {tag} failed (exit {diff.returncode}): {diff.stderr.decode(errors='replace').strip()}")
-    if diff.returncode == 1:
-        return True
+    for changed in diff.stdout.decode(errors="replace").splitlines():
+        if changed != f"{path}/{CONFIG}":
+            return True
+        released = subprocess.run(["git", "show", f"{tag}:{changed}"], cwd=ROOT, capture_output=True, check=False)
+        try:
+            before = json.loads(released.stdout) if released.returncode == 0 else None
+            now = json.loads((ROOT / changed).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return True
+        if before is None or without_details(before) != without_details(now):
+            return True
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", *pathspec],
                                cwd=ROOT, capture_output=True, check=False)  # fmt: skip
     if untracked.returncode != 0:
@@ -643,6 +727,8 @@ def index_errors(index):
             if not isinstance(v.get("released"), str) or not DATE_RE.match(v["released"]):
                 errors.append(f"{where}: released is not YYYY-MM-DD")
             errors += engines_errors(f"{where}: engines", v)
+            if "verified" in v and not isinstance(v["verified"], bool):
+                errors.append(f"{where}: verified must be true or false")
             for key in ASSETS:
                 errors += asset_errors(f"{where} {key}", f"{tid}-{version}", v.get(key))
         if seen and t.get("latest") != max(seen, key=version_key):
@@ -664,7 +750,7 @@ def folder_errors(t, entry):
         return []
     errors = [
         f"{tid}: {CONFIG} {k} {t['config'].get(k)!r} differs from templates.json's {entry.get(k)!r}: "
-        "raise its version to change it"
+        "copy it there with make sync-details"
         for k in DETAILS
         if t["config"].get(k) != entry.get(k)
     ]
@@ -817,6 +903,13 @@ def main():
     s.add_argument("--branch", required=True, help="the branch to commit on, made from the checked-out one")
     s.add_argument("--repo", required=True, help="OWNER/REPO, for the release's link")
     s.set_defaults(fn=cmd_pull_request)
+    s = sub.add_parser("mark-verified")
+    s.add_argument("template")
+    s.add_argument("--version", help="the version printed and checked (the latest if not given)")
+    s.add_argument("--undo", action="store_true", help="remove the mark")
+    s.set_defaults(fn=cmd_mark_verified)
+    s = sub.add_parser("sync-details")
+    s.set_defaults(fn=cmd_sync_details)
     s = sub.add_parser("ping-authors")
     s.add_argument("--repo", required=True, help="OWNER/REPO")
     s.add_argument("--pr", required=True, type=int, help="the pull request's number")

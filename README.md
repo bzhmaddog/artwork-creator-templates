@@ -60,8 +60,10 @@ Anyone can submit a template, new or a fix to one already here, by pull request:
    For a first contribution, a maintainer starts CI on it.
 
 To fix a template already here, change its folder and raise its `version` (`1.0` to `1.1`),
-and say what changed in the pull request. A released version never changes: CI refuses a
-change that keeps it.
+and say what changed in the pull request. A released version's drawing, reference and
+settings never change: CI refuses a change that keeps its version. Its name, vendor, model,
+description and `README.md` can change without a new version: run `make sync-details` to
+copy them into `templates.json` in the same pull request.
 
 By submitting a template you agree to publish it under the templates' license
 ([CC BY-NC-SA 4.0](LICENSE)), and you confirm that it is your own work. A reference drawing
@@ -79,10 +81,17 @@ it and releases it; you don't tag anything. Later, a "New template" form and the
 ## Releasing (maintainers)
 
 1. Change `templates/<id>/`, raise its `version` in `template.json`, open a pull request,
-   merge it. A released version can't change: CI refuses it.
+   merge it. A released version's drawing, reference and settings can't change: CI refuses
+   it (its name, vendor, model and description can, with `make sync-details`).
 2. `make release TEMPLATE=<id> MSG="What changed"` tags `<id>-<version>` and pushes the tag.
 3. The Release workflow publishes the zip and the thumbnail on a GitHub Release, then opens
    an "Index <id>-<version>" pull request. Merging it publishes the version on the site.
+4. A version printed and checked on the controller is verified: `"verified": true` in
+   its `template.json`, which the release copies into `templates.json` (clear it when
+   raising the version of a template not printed again). For a version printed after its
+   release, `make mark-verified TEMPLATE=<id>` (`VERSION=<x.y>` for another than the
+   latest) marks it in `templates.json`: open a pull request with that change. The app and
+   the site show it as verified.
 
 ## Development
 

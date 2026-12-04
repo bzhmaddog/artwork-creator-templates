@@ -8,15 +8,19 @@ and docs/design.md describe everything; the rules that matter most:
   pull requests); never edit them by hand.
 - **A template** is a folder `templates/<id>/` (id: lowercase letters, digits, hyphens; never
   renamed once released) with `template.json` and `template.svg` as the app reads them.
-  Its version is `template.json`'s, `x.y`. Changing a released template, or its name,
-  vendor, model or description, takes a new version: `make validate` compares it with its
-  release's tag.
+  Its version is `template.json`'s, `x.y`. Changing a released template's drawing,
+  reference or settings takes a new version: `make validate` compares it with its
+  release's tag. Its name, vendor, model, description, `verified` and `README.md` change
+  without one; `make sync-details` copies the details into `templates.json`.
 - **Thumbnails** are drawn by `scripts/thumbnail.py` at release; a `thumbnail.jpg` in a
   folder is ignored. Never add images by hand.
 - **The geometry** (outline closed, holes inside and apart) is checked by the app's template
   editor, not here.
 - **Releasing**: `make release TEMPLATE=<id> MSG="..."` (tags and pushes; ask before running
   it). One tag per push.
+- **Verified versions**: `"verified": true` (printed and checked on the controller), set by
+  hand in `template.json` and copied into the version in `templates.json` by the release,
+  or set there afterward by `make mark-verified`.
 - **The controllers database** (`controllers/vendors/<id>.json`, one file per vendor):
   checked by `scripts/controllers.py` against `controllers/schema/vendor.schema.json`,
   published merged as `controllers.json` by the Pages workflow. Model ids are permanent;
