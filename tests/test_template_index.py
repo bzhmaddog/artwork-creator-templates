@@ -671,60 +671,6 @@ class PullRequestTest(RepoTestCase):
             template_index.cmd_unpublished(args(tag="t-1.0"))
 
 
-class PingAuthorsTest(unittest.TestCase):
-    def test_changed_template_ids(self):
-        paths = ["templates/b/template.json", "templates/a/template.svg", "templates/a/README.md",
-                 "templates.json", "README.md", "templates/Bad Id/x", "templates/c"]  # fmt: skip
-        self.assertEqual(template_index.changed_template_ids(paths), ["a", "b"])
-
-    def test_authors_to_ping(self):
-        authors = {"a": "alice", "b": "Bob", "c": "alice", "d": None, "e": "owner", "f": "x[bot]", "g": "carol"}
-        pings = template_index.authors_to_ping(
-            sorted(authors), authors.get, pr_author="bob", skip=["Owner"], already=["carol"]
-        )
-        self.assertEqual(pings, {"alice": ["a", "c"]})
-
-    def run_ping(self, answers, author="bob"):
-        """cmd_ping_authors with gh answering from answers ({API path prefix: output})."""
-        calls = []
-
-        def run(*a, **k):
-            calls.append(a)
-            path = next((x for x in a if x.startswith("repos/")), "")
-            return next((out for prefix, out in answers.items() if path.startswith(prefix)), "")
-
-        with mock.patch.object(template_index, "run", side_effect=run):
-            quiet(template_index.cmd_ping_authors, args(repo="o/r", pr=7, base="main", author=author, skip=["owner"]))
-        return [c for c in calls if c[:3] == ("gh", "pr", "comment")]
-
-    def test_the_author_of_a_changed_template_is_asked(self):
-        comments = self.run_ping({
-            "repos/o/r/pulls/7/files": "templates/acme-pad/template.svg\ntemplates.json",
-            "repos/o/r/commits?sha=main&path=templates/acme-pad": "bob\nalice",
-        })  # fmt: skip
-        self.assertEqual(len(comments), 1)
-        body = comments[0][comments[0].index("--body") + 1]
-        self.assertIn(template_index.AUTHORS_MARKER, body)
-        self.assertIn("@alice: this pull request changes `acme-pad`", body)
-        self.assertNotIn("@bob", body)
-
-    def test_an_author_is_asked_once(self):
-        earlier = template_index.authors_comment({"alice": ["acme-pad"]})
-        comments = self.run_ping({
-            "repos/o/r/pulls/7/files": "templates/acme-pad/template.svg",
-            "repos/o/r/commits?sha=main&path=templates/acme-pad": "alice",
-            "repos/o/r/issues/7/comments": earlier,
-        })  # fmt: skip
-        self.assertEqual(comments, [])
-
-    def test_a_new_template_or_ones_own_asks_no_one(self):
-        self.assertEqual(self.run_ping({"repos/o/r/pulls/7/files": "templates/new-pad/template.json"}), [])
-        unlinked = {"repos/o/r/pulls/7/files": "templates/acme-pad/x", "repos/o/r/commits": "alice\n-"}
-        self.assertEqual(self.run_ping(unlinked), [])
-        mine = {"repos/o/r/pulls/7/files": "templates/acme-pad/x", "repos/o/r/commits": "alice"}
-        self.assertEqual(self.run_ping(mine, author="alice"), [])
-
-
 class RealTemplatesTest(unittest.TestCase):
     """The repository's own templates and index."""
 

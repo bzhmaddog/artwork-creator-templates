@@ -32,7 +32,6 @@ Makefile                 make check, make serve, make tag, make release
   ci.yml                 validate, lint and test on every push and pull request
   release.yml            on a tag: zip, release, index pull request
   pages.yml              publishes templates.json, controllers.json and a browse page
-  authors.yml            asks a template's author to review a pull request changing it
   sonar.yml              SonarQube Cloud analysis, with the scripts' test coverage
 site/                    the browse page (like the plugins repository's)
 LICENSE                  the templates' license, CC BY-NC-SA 4.0
@@ -235,11 +234,11 @@ card per entry; no build step):
    a fork (the README's "Submitting a template"); the maintainer reviews it, opens it in the
    template editor, merges it, then runs `make release`. A template's author is whoever
    submitted its first version. When a pull request changes someone else's template,
-   `authors.yml` (`template_index.py ping-authors`) comments to ask its author to review it:
-   the first commit of its folder on the base branch gives the author's GitHub login, and
-   each author is asked once per pull request, never the pull request's own author or the
-   maintainer. The maintainer waits a week for an answer before deciding. CODEOWNERS can't
-   do this: GitHub only counts code owners with write access to the repository.
+   the maintainer asks its author (the first commit of its folder gives their GitHub login)
+   to review it, and waits a week for an answer before deciding. CODEOWNERS can't do this:
+   GitHub only counts code owners with write access to the repository. A workflow could ask
+   them, but commenting on a pull request from a fork needs `pull_request_target`, which
+   GitHub blocks on public repositories unless an Actions policy allows it.
 2. **Community submissions.** A "New template" issue form (`.github/ISSUE_TEMPLATE/`)
    asks for the vendor, name, version and license agreement, with the zip attached. The
    app's **Submit template...** opens it prefilled from URL parameters. An Action

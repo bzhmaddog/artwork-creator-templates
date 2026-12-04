@@ -25,13 +25,7 @@ workflow (.github/workflows/release.yml) uses these commands:
   pull-request TAG ENTRY ...  merge, validate and commit the entry on its own branch, push
                        it and open a pull request for it (git, gh)
 
-The Template authors workflow (.github/workflows/authors.yml) uses:
-
-  ping-authors --repo R --pr N --base B --author A [--skip LOGIN...]
-                       ask the authors of the templates a pull request changes to review it,
-                       in a comment that mentions them (gh)
-
-and the others:
+The other commands:
 
   validate             check every template and templates.json (CI, make check)
   sync-details         copy the released templates' details and "verified" from template.json
@@ -596,77 +590,6 @@ def cmd_pull_request(args):
         "--title", f"Index {args.tag}", "--body", pr_body(args.tag, args.repo, entry))  # fmt: skip
 
 
-# Marks the comments of ping-authors, which mention each author once per pull request.
-AUTHORS_MARKER = "<!-- template-authors -->"
-LOGIN_RE = re.compile(r"@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)")
-
-
-def changed_template_ids(paths):
-    """The ids of the templates that paths (templates/<id>/...) are in, sorted."""
-    ids = set()
-    for path in paths:
-        parts = path.split("/")
-        if len(parts) >= 3 and parts[0] == "templates" and ID_RE.match(parts[1]):
-            ids.add(parts[1])
-    return sorted(ids)
-
-
-def first_author(repo, base, template_id):
-    """The GitHub login of whoever made the first commit of templates/<id> on the branch
-    base: its author. None for a template base doesn't have yet, or a commit that isn't
-    linked to a GitHub account."""
-    path = f"repos/{repo}/commits?sha={base}&path=templates/{template_id}&per_page=100"
-    # "-" for a commit with no account (never a login): run strips the output, which would drop
-    # empty lines at its end, the first commits'.
-    logins = run("gh", "api", "--paginate", path, "--jq", '.[] | .author.login // "-"', capture=True).split()
-    # Newest first: the last one is the first commit.
-    return logins[-1] if logins and logins[-1] != "-" else None
-
-
-def authors_to_ping(changed, author_of, pr_author, skip=(), already=()):
-    """{login: [template ids]}: the authors of the changed templates (author_of(id) gives
-    one, or None) to ask for a review, leaving out the pull request's author, the logins in
-    skip (the maintainer, who reviews every pull request), bots, and those in already."""
-    left_out = {x.lower() for x in (pr_author, *skip, *already)}
-    pings: dict[str, list[str]] = {}
-    for template_id in changed:
-        login = author_of(template_id)
-        if login and login.lower() not in left_out and not login.endswith("[bot]"):
-            pings.setdefault(login, []).append(template_id)
-    return pings
-
-
-def authors_comment(pings):
-    lines = [AUTHORS_MARKER]
-    for login, ids in pings.items():
-        names = ", ".join(f"`{i}`" for i in ids)
-        lines.append(
-            f"@{login}: this pull request changes {names}, which you submitted. Could you review "
-            "it? The maintainer waits a week for your answer before deciding."
-        )
-    return "\n\n".join(lines) + "\n"
-
-
-def cmd_ping_authors(args):
-    """Runs from the base branch, with write access to the pull request: it reads the pull
-    request's files and comments through the API only, never its code."""
-    files = run("gh", "api", "--paginate", f"repos/{args.repo}/pulls/{args.pr}/files?per_page=100",
-                "--jq", ".[] | .filename, (.previous_filename // empty)", capture=True).splitlines()  # fmt: skip
-    changed = changed_template_ids(files)
-    # Only this workflow's own comments count: anyone could write the marker.
-    earlier = run("gh", "api", "--paginate", f"repos/{args.repo}/issues/{args.pr}/comments?per_page=100",
-                  "--jq", '.[] | select(.user.login == "github-actions[bot]") | .body', capture=True)  # fmt: skip
-    already = LOGIN_RE.findall(earlier) if AUTHORS_MARKER in earlier else []
-    pings = authors_to_ping(
-        changed, lambda i: first_author(args.repo, args.base, i), args.author, args.skip or (), already
-    )
-    if not pings:
-        print(f"no author to ask (templates changed: {', '.join(changed) or 'none'})")
-        return
-    run("gh", "pr", "comment", str(args.pr), "--repo", args.repo, "--body", authors_comment(pings))
-    print(f"asked {', '.join(pings)}")
-
-
 def without_details(config):
     """template.json's settings that make the template what it is: all but its details and
     whether it is verified, which change without a new version."""
@@ -945,13 +868,6 @@ def main():
     s.set_defaults(fn=cmd_mark_verified)
     s = sub.add_parser("sync-details")
     s.set_defaults(fn=cmd_sync_details)
-    s = sub.add_parser("ping-authors")
-    s.add_argument("--repo", required=True, help="OWNER/REPO")
-    s.add_argument("--pr", required=True, type=int, help="the pull request's number")
-    s.add_argument("--base", required=True, help="the branch it merges into")
-    s.add_argument("--author", required=True, help="its author's login")
-    s.add_argument("--skip", nargs="*", help="logins never to ask (the maintainer)")
-    s.set_defaults(fn=cmd_ping_authors)
     s = sub.add_parser("validate")
     s.set_defaults(fn=cmd_validate)
     s = sub.add_parser("version")
