@@ -46,9 +46,25 @@
       "id": "cosmox-t16-scan",
       "name": "T16 - from scanned reference",
       "vendor": "Cosmox",
-      "description": "A template for the T16 based on scan of the provided artwork",
-      "latest": "1.1",
+      "model": "T16",
+      "description": "Built from a scanned reference of the provided artwork",
+      "latest": "1.2",
       "versions": [
+        {
+          "version": "1.2",
+          "released": "2026-12-04",
+          "changes": "Adds the model (T16) and a new description",
+          "thumbnail": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-scan-1.2/thumbnail.jpg",
+            "sha256": "b4f7d7a42d009b02dd8438b6a41de468a34ac36371d662db1f71c4676969046f",
+            "size": 29837
+          },
+          "file": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-scan-1.2/cosmox-t16-scan.zip",
+            "sha256": "c69a4fadf78178c27c5875ef50bab7c6a5dfa5bf688f38afff3fd2a78ac5a785",
+            "size": 5070373
+          }
+        },
         {
           "version": "1.1",
           "released": "2026-12-03",
