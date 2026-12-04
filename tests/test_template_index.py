@@ -163,14 +163,14 @@ class ReadTemplateTest(RepoTestCase):
 
     def test_unreadable_files(self):
         self.assert_problem(self.add_template(svg=None), "can't read template.svg")
+        folder = self.add_template("b")
+        (folder / "template.json").write_text("{")
+        self.assert_problem(folder, "can't read template.json")
 
     def test_verified_is_true_or_false(self):
         template_index.read_template(self.add_template(verified=True))
         template_index.read_template(self.add_template("b", verified=False))
         self.assert_problem(self.add_template("c", verified="yes"), "verified must be true or false")
-        folder = self.add_template("b")
-        (folder / "template.json").write_text("{")
-        self.assert_problem(folder, "can't read template.json")
 
 
 class TagTest(RepoTestCase):
@@ -336,6 +336,7 @@ class SyncDetailsTest(RepoTestCase):
         self.write_index([index_entry(), index_entry("newer")])
         _, out = quiet(template_index.cmd_sync_details, args())
         self.assertIn("acme-pad updated", out)
+        self.assertIn("acme-pad 1.0: marked verified", out)
         pad, newer = self.read_index()["templates"]
         self.assertEqual(list(pad), ["id", "name", "description", "latest", "versions"])
         self.assertEqual(pad["description"], "Better words")
@@ -368,8 +369,14 @@ class MarkVerifiedTest(RepoTestCase):
     def test_undo_removes_the_mark(self):
         self.write_index([index_entry()])
         self.mark()
-        self.mark(undo=True)
+        self.assertNotIn("still says", self.mark(undo=True))
         self.assertEqual(self.verified(), {"1.0": None})
+
+    def test_undo_says_when_template_json_would_mark_it_again(self):
+        self.add_template(verified=True)
+        self.write_index([index_entry()])
+        self.mark()
+        self.assertIn('still says "verified": true', self.mark(undo=True))
 
     def test_only_a_released_version(self):
         self.write_index([index_entry()])
@@ -499,6 +506,18 @@ class ChangedSinceReleaseTest(RepoTestCase):
         config["page"]["orientation"] = "portrait"
         (self.folder / "template.json").write_text(json.dumps(config))
         self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
+
+    def test_a_setting_changed_to_an_equal_value_of_another_type_counts(self):
+        config = json.loads((self.folder / "template.json").read_text())
+        config["page"]["scale"] = 1
+        (self.folder / "template.json").write_text(json.dumps(config))
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "scale")
+        self.git("tag", "-f", "acme-pad-1.0")
+        self.assertFalse(template_index.changed_since_release("acme-pad", "1.0"))
+        for value in (1.0, True):
+            config["page"]["scale"] = value
+            (self.folder / "template.json").write_text(json.dumps(config))
+            self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
 
     def test_a_git_error_isnt_unchanged(self):
         failed = subprocess.CompletedProcess([], 128, b"", b"bad object")

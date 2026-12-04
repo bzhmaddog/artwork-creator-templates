@@ -8,7 +8,8 @@ to browse at https://bzhmaddog.github.io/artwork-creator-templates/.
 `templates.json` is the index: each template, its `latest` version, and for each version its
 thumbnail and its zip, with their SHA-256 and size. Every URL points to an asset of an
 immutable GitHub Release, never to `main`, so a file always matches its hash. The index is
-written by the Release workflow; don't edit its `versions` by hand.
+written by the Release workflow; don't edit its `versions` by hand (`make sync-details` and
+`make mark-verified` set a version's `verified`).
 
 How it all works, and what is planned: [docs/design.md](docs/design.md).
 

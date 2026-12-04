@@ -6,7 +6,9 @@ hyphens), as the app reads a template: a template.json describing its elements a
 template.svg drawing them, plus the template editor's reference when template.json names
 one, and optionally a README.md. Its version is template.json's, "x.y" as the app requires.
 template.json's name, vendor, model and description are copied into the index by each release, and
-its engines ({"app": ">=0.24.0"}, when it needs a newer app) into the version.
+its engines ({"app": ">=0.24.0"}, when it needs a newer app) and "verified" into the version.
+sync-details copies the details, and a "verified": true, without a new version; mark-verified
+sets or removes a version's "verified" in the index.
 
 A release is a tag <id>-<x.y>; its message becomes the version's "changes". The Release
 workflow (.github/workflows/release.yml) uses these commands:
@@ -32,6 +34,11 @@ The Template authors workflow (.github/workflows/authors.yml) uses:
 and the others:
 
   validate             check every template and templates.json (CI, make check)
+  sync-details         copy the released templates' details and "verified" from template.json
+                       into templates.json (make sync-details)
+  mark-verified TEMPLATE [--version V] [--undo]
+                       mark a released version verified in templates.json, or no longer
+                       (make mark-verified)
   version TEMPLATE     print a template's version (make tag)
   site-assets OUT      download the thumbnail of every version in templates.json into
                        OUT/thumbnails/<id>-<version>.jpg, checked (the Pages workflow)
@@ -464,6 +471,7 @@ def cmd_sync_details(args):
     does). Those change without a new version."""
     index = read_index()
     synced = []
+    verified = []
     for entry in index["templates"]:
         folder = TEMPLATES / entry.get("id", "")
         if not entry.get("id") or not (folder / CONFIG).is_file():
@@ -484,9 +492,17 @@ def cmd_sync_details(args):
         entry.update(rest)
         if verify:
             set_verified(version, True)
+            verified.append(f"{t['id']} {t['version']}")
         synced.append(t["id"])
+    if not synced:
+        print("templates.json: nothing to update")
+        return
     write_index(index)
-    print(f"templates.json: {', '.join(synced)} updated" if synced else "templates.json: nothing to update")
+    print(f"templates.json: {', '.join(synced)} updated")
+    # Said apart: a mark that make mark-verified UNDO=1 removed comes back if template.json
+    # still says verified.
+    for which in verified:
+        print(f"{which}: marked verified, as template.json says")
 
 
 def cmd_mark_verified(args):
@@ -504,6 +520,20 @@ def cmd_mark_verified(args):
     set_verified(v, not args.undo)
     write_index(index)
     print(f"{args.template} {version}: {'no longer verified' if args.undo else 'verified'} in templates.json")
+    if args.undo and still_verified(args.template, version):
+        print(
+            f'{args.template}/{CONFIG} still says "verified": true: '
+            "set it to false, or make sync-details marks it again"
+        )
+
+
+def still_verified(template_id, version):
+    """Whether templates/<id>/template.json is at version and says "verified": true."""
+    try:
+        config = json.loads((TEMPLATES / template_id / CONFIG).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(config, dict) and config.get("version") == version and config.get("verified") is True
 
 
 def run(*cmd, capture=False, check=True):
@@ -645,6 +675,10 @@ def without_details(config):
     return {k: v for k, v in config.items() if k not in (*DETAILS, "verified")}
 
 
+def same_json(value):
+    return json.dumps(value, sort_keys=True)
+
+
 def changed_since_release(template_id, version):
     """Whether templates/<id> differs from its release <id>-<version> (its tag), the
     working tree and its untracked files included; None when the tag isn't there to compare
@@ -670,7 +704,8 @@ def changed_since_release(template_id, version):
             now = json.loads((ROOT / changed).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return True
-        if before is None or without_details(before) != without_details(now):
+        # As JSON text: Python's == takes 1, 1.0 and true for the same value.
+        if before is None or same_json(without_details(before)) != same_json(without_details(now)):
             return True
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", *pathspec],
                                cwd=ROOT, capture_output=True, check=False)  # fmt: skip

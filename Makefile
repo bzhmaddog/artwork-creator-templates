@@ -133,7 +133,7 @@ sync-details:
 # controller); UNDO=1 removes it. Commit the change in a pull request, as any other.
 mark-verified:
 	@test -n "$(TEMPLATE)" || { echo 'usage: make mark-verified TEMPLATE=<id> [VERSION=<x.y>] [UNDO=1]'; exit 1; }
-	$(INDEX) mark-verified $(TEMPLATE) $(if $(VERSION),--version $(VERSION)) $(if $(UNDO),--undo)
+	$(INDEX) mark-verified $(TEMPLATE) $(if $(VERSION),--version $(VERSION)) $(if $(filter 1 yes true,$(UNDO)),--undo)
 
 clean:
 	rm -rf $(PREVIEW) dist coverage
