@@ -10,12 +10,17 @@
 // The site the page lists: where it is served from (GitHub Pages, or make serve's preview),
 // the published one when the page is opened from disk.
 const PUBLISHED = "https://bzhmaddog.github.io/artwork-creator-templates/";
-const BASE = location.protocol === "file:" ? PUBLISHED : new URL(".", location.href).href;
-const INDEX = new URL("templates.json", BASE).href;
+const FROM_DISK = location.protocol === "file:";
+const BASE = FROM_DISK ? PUBLISHED : new URL(".", location.href).href;
+// What the page fetches: fixed addresses, never built from the page's own address (which a
+// link can choose): relative ones, which the browser resolves against the page, or the
+// published site's when the page is opened from disk.
+const SITE = FROM_DISK ? PUBLISHED : "";
+const INDEX = SITE + "templates.json";
 // The controllers database the Pages workflow publishes next to the index: its vendors and
 // models are suggested, and a vendor is also found by another name it sold under (Haute42
 // for Cosmox). The page works without it.
-const CONTROLLERS = new URL("controllers.json", BASE).href;
+const CONTROLLERS = SITE + "controllers.json";
 const DEFAULT_TITLE = document.title;
 
 let templates = [];
@@ -398,7 +403,7 @@ async function main() {
     route();
   } catch (e) {
     status.className = "alert alert-danger";
-    status.textContent = "Couldn't load " + INDEX + ": " + e.message;
+    status.textContent = "Couldn't load " + new URL(INDEX, BASE).href + ": " + e.message;
   }
 }
 
