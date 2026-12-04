@@ -109,16 +109,19 @@ function card(t) {
     el("a", { class: "card h-100 template-card flex-row align-items-center", href: "#" + encodeURIComponent(t.id) },
       latest ? el("div", { class: "card-thumb p-2" }, thumbnail(t, latest, fullName(t))) : null,
       el("div", { class: "card-body" },
-        // Labeled fields: the vendor (when there is one) and the model.
+        // Labeled fields: the vendor (when there is one) and the model; the template's name
+        // too when it isn't the model's.
         el("dl", { class: "card-fields mb-1" },
           t.vendor ? el("dt", {}, "Vendor") : null,
           t.vendor ? el("dd", {}, t.vendor) : null,
           el("dt", {}, "Model"),
-          el("dd", { class: "fw-semibold" }, t.name || t.id)),
+          el("dd", { class: "fw-semibold" }, t.model || t.name || t.id),
+          t.model && t.name && t.name !== t.model ? el("dt", {}, "Template") : null,
+          t.model && t.name && t.name !== t.model ? el("dd", {}, t.name) : null),
         t.description ? el("p", { class: "card-text small mb-1" }, t.description) : null,
         latest ? el("small", { class: "text-body-secondary" }, "v" + latest.version) : null)));
   node.dataset.vendor = t.vendor || "";
-  node.dataset.search = [t.id, t.name, t.vendor, t.description].filter(Boolean).join(" ").toLowerCase();
+  node.dataset.search = [t.id, t.name, t.vendor, t.model, t.description].filter(Boolean).join(" ").toLowerCase();
   return node;
 }
 
