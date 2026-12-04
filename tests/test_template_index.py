@@ -167,6 +167,11 @@ class ReadTemplateTest(RepoTestCase):
         (folder / "template.json").write_text("{")
         self.assert_problem(folder, "can't read template.json")
 
+    def test_verified_is_true_or_false(self):
+        template_index.read_template(self.add_template(verified=True))
+        template_index.read_template(self.add_template("b", verified=False))
+        self.assert_problem(self.add_template("c", verified="yes"), "verified must be true or false")
+
 
 class TagTest(RepoTestCase):
     def test_a_tag_names_a_folder_and_its_version(self):
@@ -274,6 +279,12 @@ class BuildTest(RepoTestCase):
         entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
         self.assertEqual(entry["versions"][0]["engines"], {"app": ">=0.24.0"})
 
+    def test_verified_goes_into_the_version_when_true(self):
+        for verified, expected in ((True, True), (False, None), (None, None)):
+            t = template_index.read_template(self.add_template(verified=verified))
+            entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
+            self.assertEqual(entry["versions"][0].get("verified"), expected)
+
 
 class MergeTest(RepoTestCase):
     def merge(self, entry):
@@ -308,6 +319,70 @@ class MergeTest(RepoTestCase):
         self.write_index([index_entry()])
         with self.assertRaisesRegex(template_index.Error, "already in templates.json"):
             self.merge(index_entry())
+
+    def test_a_new_version_isnt_verified_and_the_others_stay_so(self):
+        entry = index_entry(versions=("1.0",))
+        entry["versions"][0]["verified"] = True
+        self.write_index([entry])
+        self.merge(index_entry(versions=("1.1",)))
+        versions = self.read_index()["templates"][0]["versions"]
+        self.assertEqual([v.get("verified") for v in versions], [None, True])
+
+
+class SyncDetailsTest(RepoTestCase):
+    def test_the_latest_versions_details_and_verified_go_into_the_index(self):
+        self.add_template(description="Better words", vendor=None, verified=True)
+        self.add_template("newer", version="2.0", description="Unreleased")
+        self.write_index([index_entry(), index_entry("newer")])
+        _, out = quiet(template_index.cmd_sync_details, args())
+        self.assertIn("acme-pad updated", out)
+        self.assertIn("acme-pad 1.0: marked verified", out)
+        pad, newer = self.read_index()["templates"]
+        self.assertEqual(list(pad), ["id", "name", "description", "latest", "versions"])
+        self.assertEqual(pad["description"], "Better words")
+        self.assertTrue(pad["versions"][0]["verified"])
+        # Not released at its folder's version: left as it is.
+        self.assertEqual(newer["description"], "A test pad")
+        self.assertIn("ok:", quiet(template_index.cmd_validate, args())[1])
+        _, out = quiet(template_index.cmd_sync_details, args())
+        self.assertIn("nothing to update", out)
+
+
+class MarkVerifiedTest(RepoTestCase):
+    def mark(self, template="acme-pad", version=None, undo=False):
+        return quiet(template_index.cmd_mark_verified, args(template=template, version=version, undo=undo))[1]
+
+    def verified(self):
+        return {v["version"]: v.get("verified") for v in self.read_index()["templates"][0]["versions"]}
+
+    def test_the_latest_by_default_another_if_named(self):
+        self.write_index([index_entry(versions=("1.0", "1.1"))])
+        self.assertIn("acme-pad 1.1: verified", self.mark())
+        self.assertEqual(self.verified(), {"1.0": None, "1.1": True})
+        self.mark(version="1.0")
+        self.assertEqual(self.verified(), {"1.0": True, "1.1": True})
+        # Before the files, which stay as they were.
+        v = self.read_index()["templates"][0]["versions"][1]
+        self.assertEqual(list(v), ["version", "released", "verified", "thumbnail", "file"])
+        self.assertEqual(v["file"], release_version("acme-pad", "1.1")["file"])
+
+    def test_undo_removes_the_mark(self):
+        self.write_index([index_entry()])
+        self.mark()
+        self.assertNotIn("still says", self.mark(undo=True))
+        self.assertEqual(self.verified(), {"1.0": None})
+
+    def test_undo_says_when_template_json_would_mark_it_again(self):
+        self.add_template(verified=True)
+        self.write_index([index_entry()])
+        self.mark()
+        self.assertIn('still says "verified": true', self.mark(undo=True))
+
+    def test_only_a_released_version(self):
+        self.write_index([index_entry()])
+        for template, version in (("acme-pad", "2.0"), ("other", None)):
+            with self.assertRaisesRegex(template_index.Error, "only a released version can be verified"):
+                self.mark(template, version)
 
 
 class ValidateTest(RepoTestCase):
@@ -354,6 +429,14 @@ class ValidateTest(RepoTestCase):
         ):
             self.assert_invalid(text)
 
+    def test_index_verified_is_true_or_false(self):
+        self.add_template()
+        entry = index_entry(versions=("1.0", "1.1"))
+        entry["versions"][0]["verified"] = True
+        entry["versions"][1]["verified"] = "yes"
+        self.write_index([entry])
+        self.assert_invalid("acme-pad 1.1: verified must be true or false")
+
     def test_index_engines(self):
         entry = index_entry(versions=("1.0", "1.1"))
         entry["versions"][0]["engines"] = {"app": ">=0.24.0"}
@@ -366,10 +449,10 @@ class ValidateTest(RepoTestCase):
         self.write_index([index_entry(versions=("1.0", "1.2"))])
         self.assert_invalid("older than the latest release 1.2")
 
-    def test_details_of_a_released_version_stay(self):
+    def test_details_of_a_released_version_must_be_copied_into_the_index(self):
         self.add_template(description="Changed")
         self.write_index([index_entry()])
-        self.assert_invalid("description 'Changed' differs from templates.json's 'A test pad'")
+        self.assert_invalid("description 'Changed' differs from templates.json's 'A test pad': copy it there")
 
     def test_a_new_version_may_change_them(self):
         self.add_template(version="1.1", description="Changed")
@@ -410,8 +493,31 @@ class ChangedSinceReleaseTest(RepoTestCase):
         self.assertIn("changed since its release acme-pad-1.0", out.getvalue())
 
     def test_an_untracked_file_counts(self):
-        (self.folder / "README.md").write_text("x")
+        (self.folder / "notes.txt").write_text("x")
         self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
+
+    def test_details_verified_and_the_readme_dont_count(self):
+        config = json.loads((self.folder / "template.json").read_text())
+        config.update(name="Pad 2", vendor="Other", model="P2", description="Better words", verified=True)
+        (self.folder / "template.json").write_text(json.dumps(config, indent=4))
+        (self.folder / "README.md").write_text("Measured with calipers")
+        self.assertFalse(template_index.changed_since_release("acme-pad", "1.0"))
+        # The rest of template.json does.
+        config["page"]["orientation"] = "portrait"
+        (self.folder / "template.json").write_text(json.dumps(config))
+        self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
+
+    def test_a_setting_changed_to_an_equal_value_of_another_type_counts(self):
+        config = json.loads((self.folder / "template.json").read_text())
+        config["page"]["scale"] = 1
+        (self.folder / "template.json").write_text(json.dumps(config))
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "scale")
+        self.git("tag", "-f", "acme-pad-1.0")
+        self.assertFalse(template_index.changed_since_release("acme-pad", "1.0"))
+        for value in (1.0, True):
+            config["page"]["scale"] = value
+            (self.folder / "template.json").write_text(json.dumps(config))
+            self.assertTrue(template_index.changed_since_release("acme-pad", "1.0"))
 
     def test_a_git_error_isnt_unchanged(self):
         failed = subprocess.CompletedProcess([], 128, b"", b"bad object")

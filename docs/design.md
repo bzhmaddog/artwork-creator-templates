@@ -56,8 +56,12 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
   `cosmox-t16-1.2`. The release workflow's tag pattern is `*-[0-9]*.[0-9]*`.
 - The tag must match the folder's version, and that version must not be released yet
   (`resolve` and `unpublished`, as for plugins).
-- CI refuses a pull request that changes a released template's files without raising
-  its version.
+- CI refuses a pull request that changes what makes a released template (its drawing, its
+  reference, or `template.json`'s other settings) without raising its version. Its details
+  (`template.json`'s name, vendor, model and description), `verified` and its `README.md`
+  change without one: `make sync-details` copies the details (and a `verified` set) into
+  `templates.json` in the same pull request. The zip of the version released keeps the
+  details it had.
 - The tag's annotation becomes the version's `changes`.
 
 ## The index: `templates.json` (format 1)
@@ -79,6 +83,7 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
           "version": "1.2",
           "released": "2026-12-05",
           "changes": "Menu buttons moved 2 mm to the left",
+          "verified": true,
           "thumbnail": { "url": "https://github.com/.../cosmox-t16-1.2/thumbnail.jpg", "sha256": "...", "size": 24000 },
           "file": { "url": "https://github.com/.../cosmox-t16-1.2/cosmox-t16.zip", "sha256": "...", "size": 6789 }
         }
@@ -108,6 +113,16 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
   elements, colors, translations) is in its zip, which is small and downloaded only when
   someone opens or installs it.
 - `thumbnail` is the one the release generated (see [Thumbnails](#thumbnails)).
+- `verified`: `true` when the version was printed and checked on the controller (it
+  fits); absent (or `false`) when not. It belongs to the version, not the template. The
+  template's author sets it by hand in `template.json` (`"verified": true`), and the
+  release copies it into the version, as it does `engines`; the author clears it, or
+  leaves it out, when raising the version of a template not printed again. A version found
+  to fit after its release is marked in `templates.json` only, the one field of a version
+  changed after its release: `make mark-verified TEMPLATE=<id> [VERSION=<x.y>]` (the
+  latest by default; `UNDO=1` removes it), committed in a pull request like any change.
+  The app shows it on the version (and records it in an installed template's
+  `source.json`); older apps ignore it.
 - The zip has the layout `archive::export` writes: the files in a folder named by the
   template's id (`template.json`, `template.svg`, the reference if any, and the thumbnail
   the release drew). The app's import reads it unchanged. Its files have a fixed date, so
@@ -126,12 +141,14 @@ checks every template folder and the index:
   optional one-line description, elements of kind `outline` (exactly one) or `holes`,
   each naming a group of `template.svg`, once, with an optional `#rrggbb` color, and
   `texts` mapping languages to catalogs, and an optional `engines`: `{"app": "<version
-  requirement>"}`.
-- `templates.json`: format 1, ids, versions, dates, `latest`, `engines`, and every file a release
+  requirement>"}`, and an optional `verified`, true or false (see the index).
+- `templates.json`: format 1, ids, versions, dates, `latest`, `engines`, `verified` (true or
+  false), and every file a release
   asset of its version's tag, with a SHA-256 and a size.
 - A template at its latest released version has the same name, vendor, model and
-  description as
-  the index, and the same files as its release's tag (`git diff` against the tag). Without
+  description as the index (`make sync-details` copies them there), and the same files as
+  its release's tag (`git diff` against the tag), `template.json` compared without those
+  details and `verified`, and `README.md` left out. Without
   the tag there is nothing to compare with, so `validate` warns, `make validate` and
   `make check` fetch the tags first (keeping the local ones, with a warning, when offline),
   `make tag` and `make release` refuse to go on without fetching them, and the workflows
@@ -182,7 +199,9 @@ own.
 like the plugins repository's site (a static page that fetches the index and builds a
 card per entry; no build step):
 
-- A grid of cards: thumbnail, vendor, model and name, description, latest version.
+- A grid of cards: a title line (the template's name, its latest version, and a blue
+  rosette with a check when that version is verified, its tooltip saying what it means),
+  then the thumbnail with the vendor, the model and the description beside it, from its top.
 - A **Vendor** and a **Model** field narrow the list, as typed (the names starting with
   it) or picked from their suggestions (a Bootstrap dropdown menu under the field, drawn
   by the page rather than a `<datalist>`, so it follows the page's theme: Up and Down go
@@ -194,8 +213,8 @@ card per entry; no build step):
   templates are suggested, and vendors are found by name only. When nothing is left, the
   page says "No templates match your filters." The search (name, vendor, model,
   description) looks only among the templates they leave.
-- A template's page (`#<id>`): the thumbnail large, its description, the versions and
-  what changed, a **Download** button (the zip, to import with Tools > Templates > Import
+- A template's page (`#<id>`): the thumbnail large, its description, the versions (each
+  verified one after the rosette) and what changed, a **Download** button (the zip, to import with Tools > Templates > Import
   template...), and how to install it from the app.
 - Images are served by the site itself: `pages.yml` downloads each version's thumbnail
   listed in the index, checks their SHA-256 and copies them into the site, as

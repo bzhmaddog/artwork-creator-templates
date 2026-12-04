@@ -136,31 +136,66 @@ function downloadButton(v, text, classes) {
 function card(t) {
   const latest = latestOf(t);
   const node = el("div", { class: "col template" },
-    // The thumbnail on the left, the text on its right.
-    el("a", { class: "card h-100 template-card flex-row align-items-center", href: "#" + encodeURIComponent(t.id) },
-      latest ? el("div", { class: "card-thumb p-2" }, thumbnail(t, latest, fullName(t))) : null,
-      el("div", { class: "card-body" },
-        // Labeled fields: the vendor (when there is one) and the model; the template's name
-        // too when it isn't the model's.
-        el("dl", { class: "card-fields mb-1" },
-          t.vendor ? el("dt", {}, "Vendor") : null,
-          t.vendor ? el("dd", {}, t.vendor) : null,
-          el("dt", {}, "Model"),
-          el("dd", { class: "fw-semibold" }, modelOf(t)),
-          t.model && t.name && t.name !== t.model ? el("dt", {}, "Template") : null,
-          t.model && t.name && t.name !== t.model ? el("dd", {}, t.name) : null),
-        t.description ? el("p", { class: "card-text small mb-1" }, t.description) : null,
-        latest ? el("small", { class: "text-body-secondary" }, "v" + latest.version) : null)));
+    el("a", { class: "card h-100 template-card", href: "#" + encodeURIComponent(t.id) },
+      // Its name, then its latest version and whether that one is verified.
+      el("div", { class: "card-title-line d-flex align-items-center gap-2 px-2 pt-2" },
+        el("span", { class: "fw-semibold text-truncate" }, t.name || modelOf(t)),
+        latest ? el("small", { class: "text-body-secondary flex-shrink-0" }, "v" + latest.version) : null,
+        latest ? verifiedMark(latest) : null),
+      // The thumbnail on the left, the text on its right.
+      el("div", { class: "d-flex flex-row align-items-start" },
+        latest ? el("div", { class: "card-thumb p-2" }, thumbnail(t, latest, fullName(t))) : null,
+        // Level with the thumbnail's top.
+        el("div", { class: "card-body py-2" },
+          // Labeled fields: the vendor (when there is one) and the model.
+          el("dl", { class: "card-fields mb-1" },
+            t.vendor ? el("dt", {}, "Vendor") : null,
+            t.vendor ? el("dd", {}, t.vendor) : null,
+            el("dt", {}, "Model"),
+            el("dd", { class: "fw-semibold" }, modelOf(t))),
+          t.description ? el("p", { class: "card-text small mb-0" }, t.description) : null))));
   node.dataset.vendor = key(t.vendor);
   node.dataset.model = key(modelOf(t));
   node.dataset.search = [t.id, t.name, t.vendor, t.model, t.description].filter(Boolean).join(" ").toLowerCase();
   return node;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// A blue rosette with a white check, before a version printed and checked on the
+// controller ("verified": true), saying so in its tooltip; nothing for the others.
+// Drawn here: a 16 × 16 SVG.
+function verifiedMark(v) {
+  if (v.verified !== true) return null;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const set = (node, attrs) => {
+    for (const [k, value] of Object.entries(attrs)) node.setAttribute(k, value);
+    return node;
+  };
+  const label = "Verified: printed and checked on the controller";
+  set(svg, { viewBox: "0 0 16 16", width: "1em", height: "1em", class: "verified-mark text-primary flex-shrink-0", role: "img", "aria-label": label });
+  // Twelve rounded bumps around the middle.
+  const points = [];
+  for (let i = 0; i < 24; i++) {
+    const r = i % 2 ? 6.3 : 7.3;
+    const a = (i * Math.PI) / 12;
+    points.push((8 + r * Math.cos(a)).toFixed(2) + "," + (8 + r * Math.sin(a)).toFixed(2));
+  }
+  const rosette = set(document.createElementNS(SVG_NS, "polygon"), {
+    points: points.join(" "), fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2", "stroke-linejoin": "round",
+  });
+  const check = set(document.createElementNS(SVG_NS, "path"), {
+    d: "M4.9 8.3l2.1 2.1 4.1-4.4", fill: "none", stroke: "#fff", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round",
+  });
+  svg.append(rosette, check);
+  // The browser's tooltip, on the whole icon, as the page's other hints.
+  return el("span", { class: "d-inline-flex", title: label }, svg);
+}
+
 function versionItem(t, v, isLatest) {
   return el("div", { class: "version py-2" },
     el("div", { class: "d-flex flex-wrap align-items-center gap-2" },
-      el("strong", {}, v.version),
+      el("strong", { class: "d-inline-flex align-items-center gap-1" }, verifiedMark(v), v.version),
       isLatest ? el("span", { class: "badge text-bg-success" }, "latest") : null,
       v.released ? el("small", { class: "text-body-secondary", title: v.released }, "published " + ago(v.released)) : null,
       isLatest ? null : downloadButton(v, "Download", "small ms-auto")),

@@ -20,6 +20,11 @@
 #                     tag the template's current version for release (pushing it releases)
 #   make release TEMPLATE=cosmox-t16 MSG="First release"
 #                     make tag, then push the tag: releases it
+#   make sync-details copy the released templates' name, vendor, model, description and
+#                     verified from template.json into templates.json (no new version)
+#   make mark-verified TEMPLATE=cosmox-t16 [VERSION=1.2] [UNDO=1]
+#                     mark a released version (the latest by default) verified in
+#                     templates.json: printed and checked on the controller
 #   make hooks        validate the staged templates before each git commit (make install
 #                     does it)
 #   make lock         regenerate requirements-dev.txt (hash-locked) from requirements-dev.in
@@ -35,7 +40,7 @@ BOOTSTRAP_PYTHON ?= python3
 SERVE_PORT ?= 8766
 PREVIEW := _site
 
-.PHONY: install hooks lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release clean
+.PHONY: install hooks lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release mark-verified sync-details clean
 
 install:
 	@$(BOOTSTRAP_PYTHON) -c 'import sys; sys.exit(sys.version_info < (3, 11))' || \
@@ -118,6 +123,17 @@ tag:
 # push: GitHub starts no workflow for a push of more than three tags.
 release: tag
 	git push origin "$(TEMPLATE)-$$($(INDEX) version $(TEMPLATE))"
+
+# The details of the released templates (template.json's name, vendor, model and
+# description, and verified) copied into templates.json: they change without a new version.
+sync-details:
+	$(INDEX) sync-details
+
+# "verified": true on a released version in templates.json (printed and checked on the
+# controller); UNDO=1 removes it. Commit the change in a pull request, as any other.
+mark-verified:
+	@test -n "$(TEMPLATE)" || { echo 'usage: make mark-verified TEMPLATE=<id> [VERSION=<x.y>] [UNDO=1]'; exit 1; }
+	$(INDEX) mark-verified $(TEMPLATE) $(if $(VERSION),--version $(VERSION)) $(if $(filter 1 yes true,$(UNDO)),--undo)
 
 clean:
 	rm -rf $(PREVIEW) dist coverage
