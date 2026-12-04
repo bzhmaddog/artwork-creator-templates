@@ -5,7 +5,7 @@ Each template is a folder of templates/ named by its id (lowercase letters, digi
 hyphens), as the app reads a template: a template.json describing its elements and a
 template.svg drawing them, plus the template editor's reference when template.json names
 one, and optionally a README.md. Its version is template.json's, "x.y" as the app requires.
-template.json's name, vendor and description are copied into the index by each release, and
+template.json's name, vendor, model and description are copied into the index by each release, and
 its engines ({"app": ">=0.24.0"}, when it needs a newer app) into the version.
 
 A release is a tag <id>-<x.y>; its message becomes the version's "changes". The Release
@@ -93,7 +93,7 @@ ORIENTATIONS = ("landscape", "portrait")
 # The custom page sizes the app accepts, in mm (CUSTOM_PAGE_RANGE_MM in the app).
 CUSTOM_PAGE_MIN_MM, CUSTOM_PAGE_MAX_MM = 20, 1500
 # template.json's fields copied into the template's entry in the index.
-DETAILS = ("name", "vendor", "description")
+DETAILS = ("name", "vendor", "model", "description")
 # A version's files in the index, and their names on the release.
 ASSETS = ("thumbnail", "file")
 # Every file of a zip gets this date, so the same template always makes the same zip.
@@ -121,7 +121,7 @@ def config_errors(config, svg_groups, folder):
     version = config.get("version")
     if is_text(version) and not VERSION_RE.match(version):
         errors.append(f"version {version!r} is not x.y")
-    for k in ("vendor", "description"):
+    for k in ("vendor", "model", "description"):
         if k in config and not is_text(config[k]):
             errors.append(f"{k} must be a non-empty string")
     # One line each: they go into the index, the page and the Release workflow's outputs.

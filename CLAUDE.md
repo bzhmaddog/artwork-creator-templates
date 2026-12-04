@@ -9,7 +9,7 @@ and docs/design.md describe everything; the rules that matter most:
 - **A template** is a folder `templates/<id>/` (id: lowercase letters, digits, hyphens; never
   renamed once released) with `template.json` and `template.svg` as the app reads them.
   Its version is `template.json`'s, `x.y`. Changing a released template, or its name,
-  vendor or description, takes a new version: `make validate` compares it with its
+  vendor, model or description, takes a new version: `make validate` compares it with its
   release's tag.
 - **Thumbnails** are drawn by `scripts/thumbnail.py` at release; a `thumbnail.jpg` in a
   folder is ignored. Never add images by hand.

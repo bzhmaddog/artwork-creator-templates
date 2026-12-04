@@ -10,12 +10,28 @@
 // The site the page lists: where it is served from (GitHub Pages, or make serve's preview),
 // the published one when the page is opened from disk.
 const PUBLISHED = "https://bzhmaddog.github.io/artwork-creator-templates/";
-const BASE = location.protocol === "file:" ? PUBLISHED : new URL(".", location.href).href;
-const INDEX = new URL("templates.json", BASE).href;
+const FROM_DISK = location.protocol === "file:";
+const BASE = FROM_DISK ? PUBLISHED : new URL(".", location.href).href;
+// What the page fetches: fixed addresses, never built from the page's own address (which a
+// link can choose): relative ones, which the browser resolves against the page, or the
+// published site's when the page is opened from disk.
+const SITE = FROM_DISK ? PUBLISHED : "";
+const INDEX = SITE + "templates.json";
+// The controllers database the Pages workflow publishes next to the index: its vendors and
+// models are suggested, and a vendor is also found by another name it sold under (Haute42
+// for Cosmox). The page works without it.
+const CONTROLLERS = SITE + "controllers.json";
 const DEFAULT_TITLE = document.title;
-const ALL_VENDORS = "";
 
 let templates = [];
+// A vendor's names in lowercase (its name and aliases), by its name in lowercase.
+let vendorNames = new Map();
+// The controllers database's vendors, each {name, models: [model names]}, for the
+// suggestions; empty until it loads (or when it can't).
+let catalog = [];
+// The database's vendor holding the models whose maker isn't known: never suggested as a
+// vendor (as in the app).
+const UNKNOWN_VENDOR = "independent";
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -49,6 +65,21 @@ function thumbnailUrl(t, v) {
 
 function thumbnail(t, v, alt) {
   return el("img", { class: "thumb border", src: thumbnailUrl(t, v), alt, loading: "lazy" });
+}
+
+// The controller a template fits: its model, else its name (templates made before models).
+function modelOf(t) {
+  return t.model || t.name || t.id;
+}
+
+// Text as compared: trimmed, in lowercase.
+function key(text) {
+  return String(text || "").trim().toLowerCase();
+}
+
+// Unique values, in alphabetical order.
+function sortedUnique(values) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
 // "Cosmox - T16", or the name alone, as the app shows it.
@@ -109,16 +140,20 @@ function card(t) {
     el("a", { class: "card h-100 template-card flex-row align-items-center", href: "#" + encodeURIComponent(t.id) },
       latest ? el("div", { class: "card-thumb p-2" }, thumbnail(t, latest, fullName(t))) : null,
       el("div", { class: "card-body" },
-        // Labeled fields: the vendor (when there is one) and the model.
+        // Labeled fields: the vendor (when there is one) and the model; the template's name
+        // too when it isn't the model's.
         el("dl", { class: "card-fields mb-1" },
           t.vendor ? el("dt", {}, "Vendor") : null,
           t.vendor ? el("dd", {}, t.vendor) : null,
           el("dt", {}, "Model"),
-          el("dd", { class: "fw-semibold" }, t.name || t.id)),
+          el("dd", { class: "fw-semibold" }, modelOf(t)),
+          t.model && t.name && t.name !== t.model ? el("dt", {}, "Template") : null,
+          t.model && t.name && t.name !== t.model ? el("dd", {}, t.name) : null),
         t.description ? el("p", { class: "card-text small mb-1" }, t.description) : null,
         latest ? el("small", { class: "text-body-secondary" }, "v" + latest.version) : null)));
-  node.dataset.vendor = t.vendor || "";
-  node.dataset.search = [t.id, t.name, t.vendor, t.description].filter(Boolean).join(" ").toLowerCase();
+  node.dataset.vendor = key(t.vendor);
+  node.dataset.model = key(modelOf(t));
+  node.dataset.search = [t.id, t.name, t.vendor, t.model, t.description].filter(Boolean).join(" ").toLowerCase();
   return node;
 }
 
@@ -173,30 +208,175 @@ function route() {
   else showList();
 }
 
+// Whether a template's vendor (lowercase) is the one typed: its name, or another it sold
+// under, starting with what is typed (so the list narrows while typing). Anything matches
+// nothing typed.
+function vendorMatches(vendor, typed) {
+  if (!typed) return true;
+  const names = vendorNames.get(vendor) || [vendor];
+  return names.some((n) => n.startsWith(typed));
+}
+
+function modelMatches(model, typed) {
+  return !typed || model.startsWith(typed);
+}
+
+// Shows the cards of the vendor and model typed whose text holds the search.
 function applyFilter() {
-  const query = document.getElementById("filter").value.trim().toLowerCase();
-  const vendor = document.getElementById("vendor").value;
+  const query = key(document.getElementById("filter").value);
+  const vendor = key(document.getElementById("vendor").value);
+  const model = key(document.getElementById("model").value);
   const cards = document.querySelectorAll("#templates .template");
   let shown = 0;
   for (const c of cards) {
-    const match = (!query || c.dataset.search.includes(query)) && (vendor === ALL_VENDORS || c.dataset.vendor === vendor);
+    const match = vendorMatches(c.dataset.vendor, vendor) && modelMatches(c.dataset.model, model)
+      && (!query || c.dataset.search.includes(query));
     c.classList.toggle("d-none", !match);
     if (match) shown++;
   }
+  // A vendor or model picked that has no template yet: said, rather than an empty page.
+  document.getElementById("none").hidden = shown > 0 || cards.length === 0;
   const noun = (n) => n + (n === 1 ? " template" : " templates");
   document.getElementById("count").textContent = shown === cards.length ? noun(cards.length) : shown + " of " + noun(cards.length);
 }
 
-function vendorSelect() {
-  const select = document.getElementById("vendor");
-  const vendors = [...new Set(templates.map((t) => t.vendor).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.replaceChildren(el("option", { value: ALL_VENDORS }, "All vendors"), ...vendors.map((v) => el("option", { value: v }, v)));
-  select.hidden = vendors.length < 2;
+// The suggestions: every vendor of the controllers database and of the templates, and the
+// models of the vendor typed (all of them while none is), templates or not. A template's
+// name is never suggested as a model, even where it stands in for a missing one.
+// The values each field suggests, set by fillSuggestions.
+const suggestions = { vendor: [], model: [] };
+
+function fillSuggestions() {
+  const vendors = sortedUnique([...catalog.filter((v) => v.id !== UNKNOWN_VENDOR).map((v) => v.name), ...templates.map((t) => t.vendor)]);
+  suggestions.vendor = vendors;
+  const vendor = key(document.getElementById("vendor").value);
+  const models = sortedUnique([
+    ...catalog.filter((v) => vendorMatches(key(v.name), vendor)).flatMap((v) => v.models),
+    // Their models, not the names standing in for one (templates made before models).
+    ...templates.filter((t) => vendorMatches(key(t.vendor), vendor)).map((t) => t.model),
+  ]);
+  suggestions.model = models;
+  return models;
+}
+
+// Makes the field `id` suggest the values `values()` gives that start with what is typed (all
+// while it is empty), in Bootstrap's dropdown menu under it (the menu `id` + "s"), so the
+// list follows the page's theme, unlike a <datalist>'s. Up and Down go through them, Enter
+// or a click takes one, Esc closes the list; anything else can be typed. A value taken is
+// put in the field and its input event sent, as if typed.
+function suggest(id, values) {
+  const input = document.getElementById(id);
+  const menu = document.getElementById(id + "s");
+  let items = [];
+  let active = -1;
+
+  function setActive(k) {
+    items.forEach((item, i) => item.classList.toggle("active", i === k));
+    active = k;
+    if (k >= 0) {
+      input.setAttribute("aria-activedescendant", items[k].id);
+      items[k].scrollIntoView({ block: "nearest" });
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  function close() {
+    menu.classList.remove("show");
+    input.setAttribute("aria-expanded", "false");
+    setActive(-1);
+  }
+
+  function take(value) {
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+    close();
+  }
+
+  // The values starting with what is typed, the part typed in bold.
+  function open() {
+    const typed = key(input.value);
+    const shown = values().filter((v) => key(v).startsWith(typed) && key(v) !== typed);
+    items = shown.map((v, i) => {
+      const item = el("button", { type: "button", class: "dropdown-item", role: "option", id: id + "-option-" + i, tabindex: "-1" },
+        el("strong", {}, v.slice(0, typed.length)), v.slice(typed.length));
+      // Pressed, the field keeps the focus (so the list doesn't close first).
+      item.addEventListener("mousedown", (e) => e.preventDefault());
+      item.addEventListener("click", () => take(v));
+      return item;
+    });
+    menu.replaceChildren(...items.map((item) => el("li", { role: "presentation" }, item)));
+    active = -1;
+    input.removeAttribute("aria-activedescendant");
+    menu.classList.toggle("show", items.length > 0);
+    input.setAttribute("aria-expanded", String(items.length > 0));
+  }
+
+  input.addEventListener("focus", open);
+  input.addEventListener("input", () => {
+    if (document.activeElement === input) open();
+  });
+  input.addEventListener("blur", close);
+  input.addEventListener("keydown", (e) => {
+    const shown = menu.classList.contains("show");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!shown) return open();
+      const n = items.length;
+      setActive(e.key === "ArrowDown" ? (active + 1) % n : active <= 0 ? n - 1 : active - 1);
+    } else if (e.key === "Enter" && shown && active >= 0) {
+      e.preventDefault();
+      items[active].click();
+    } else if (e.key === "Escape" && shown) {
+      // Closes the list without clearing the field, as a search field's Esc would.
+      e.preventDefault();
+      close();
+    } else if (e.key === "Tab") {
+      close();
+    }
+  });
+}
+
+// Another vendor chosen: its models suggested, and a model typed that it doesn't make
+// cleared.
+function vendorChanged() {
+  const models = fillSuggestions().map(key);
+  const input = document.getElementById("model");
+  if (key(input.value) && !models.some((m) => modelMatches(m, key(input.value)))) input.value = "";
+  applyFilter();
+}
+
+// The vendors' other names and every model, from the controllers database; without it,
+// vendors are found by their name alone and only those with templates are suggested.
+async function loadVendorNames() {
+  try {
+    const response = await fetch(CONTROLLERS, { cache: "no-cache" });
+    if (!response.ok) return;
+    const db = await response.json();
+    const names = new Map();
+    const vendors = [];
+    for (const v of Array.isArray(db?.vendors) ? db.vendors : []) {
+      if (typeof v?.name !== "string") continue;
+      const aliases = Array.isArray(v.aliases) ? v.aliases.filter((a) => typeof a === "string") : [];
+      names.set(key(v.name), [v.name, ...aliases].map(key));
+      const models = (Array.isArray(v.models) ? v.models : []).map((m) => m?.name).filter((m) => typeof m === "string");
+      vendors.push({ id: v.id, name: v.name, models });
+    }
+    vendorNames = names;
+    catalog = vendors;
+    fillSuggestions();
+    applyFilter();
+  } catch {
+    // No database: vendors by name only.
+  }
 }
 
 async function main() {
   document.getElementById("filter").addEventListener("input", applyFilter);
-  document.getElementById("vendor").addEventListener("change", applyFilter);
+  document.getElementById("vendor").addEventListener("input", vendorChanged);
+  suggest("vendor", () => suggestions.vendor);
+  suggest("model", () => suggestions.model);
+  document.getElementById("model").addEventListener("input", applyFilter);
   document.getElementById("index-link").href = INDEX;
   const status = document.getElementById("status");
   try {
@@ -216,13 +396,14 @@ async function main() {
       status.textContent = "No template released yet.";
       status.hidden = false;
     }
-    vendorSelect();
+    fillSuggestions();
     applyFilter();
+    void loadVendorNames();
     window.addEventListener("hashchange", route);
     route();
   } catch (e) {
     status.className = "alert alert-danger";
-    status.textContent = "Couldn't load " + INDEX + ": " + e.message;
+    status.textContent = "Couldn't load " + new URL(INDEX, BASE).href + ": " + e.message;
   }
 }
 

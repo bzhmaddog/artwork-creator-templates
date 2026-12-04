@@ -122,6 +122,8 @@ class ReadTemplateTest(RepoTestCase):
     def test_name_and_vendor_are_one_line(self):
         self.assert_problem(self.add_template(name="Pad\nid=other"), "name must be one line")
         self.assert_problem(self.add_template("b", vendor="Acme\r"), "vendor must be one line")
+        self.assert_problem(self.add_template("c", model="Pad\n2"), "model must be one line")
+        self.assert_problem(self.add_template("d", model=" "), "model must be a non-empty string")
 
     def test_a_custom_page_size_within_the_apps_range(self):
         template_index.read_template(self.add_template(page={"size": [20, 1500], "orientation": "portrait"}))
@@ -263,6 +265,7 @@ class BuildTest(RepoTestCase):
         t = template_index.read_template(self.add_template(vendor=None, description=None))
         entry = template_index.template_entry(t, {"thumbnail": {}, "file": {}})
         self.assertNotIn("vendor", entry)
+        self.assertNotIn("model", entry)
         self.assertNotIn("description", entry)
         self.assertNotIn("engines", entry["versions"][0])
 

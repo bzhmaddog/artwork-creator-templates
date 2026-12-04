@@ -1,8 +1,9 @@
 {
   "name": "T16",
   "vendor": "Cosmox",
-  "description": "16-button arcade controller",
-  "version": "1.0",
+  "model": "T16",
+  "description": "Build from official Cosmox outline file",
+  "version": "1.1",
   "page": {
     "size": "A4",
     "orientation": "landscape"

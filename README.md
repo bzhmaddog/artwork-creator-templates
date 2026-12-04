@@ -17,7 +17,8 @@ How it all works, and what is planned: [docs/design.md](docs/design.md).
 A folder of `templates/` named by the template's id (lowercase letters, digits and hyphens;
 it never changes once released), holding a template as the app reads it:
 
-- `template.json`: its `name`, `vendor`, a one-line `description`, its `version` (`x.y`),
+- `template.json`: its `name`, `vendor`, optional `model` (the controller it fits, as
+  `controllers/` names it), a one-line `description`, its `version` (`x.y`),
   the `page` it's made for and its `elements` (one `outline`, any number of `holes`), as
   the template editor writes it.
 - `template.svg`: the drawing, each element in a group of its own.

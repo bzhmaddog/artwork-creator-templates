@@ -71,6 +71,7 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
       "id": "cosmox-t16",
       "name": "T16",
       "vendor": "Cosmox",
+      "model": "T16",
       "description": "16-button arcade controller",
       "latest": "1.2",
       "versions": [
@@ -101,7 +102,8 @@ LICENSE-CODE             the scripts' and the page's license, PolyForm Noncommer
   homepage (the explorer's `#<id>` page is the template's page). The geometry, variables
   and formulas stay in the zip, so the index stays small although the app downloads it
   whenever the window opens.
-- `name`, `vendor` and `description` come from `template.json` (those of the latest
+- `name`, `vendor`, `model` (optional: the controller it fits) and `description` come
+  from `template.json` (those of the latest
   version). `validate` checks that they agree. Everything else about a template (its page,
   elements, colors, translations) is in its zip, which is small and downloaded only when
   someone opens or installs it.
@@ -127,7 +129,8 @@ checks every template folder and the index:
   requirement>"}`.
 - `templates.json`: format 1, ids, versions, dates, `latest`, `engines`, and every file a release
   asset of its version's tag, with a SHA-256 and a size.
-- A template at its latest released version has the same name, vendor and description as
+- A template at its latest released version has the same name, vendor, model and
+  description as
   the index, and the same files as its release's tag (`git diff` against the tag). Without
   the tag there is nothing to compare with, so `validate` warns, `make validate` and
   `make check` fetch the tags first (keeping the local ones, with a warning, when offline),
@@ -179,8 +182,18 @@ own.
 like the plugins repository's site (a static page that fetches the index and builds a
 card per entry; no build step):
 
-- A grid of cards: thumbnail, vendor and name, description, latest version. Grouped or
-  filtered by vendor; search by name, vendor or description.
+- A grid of cards: thumbnail, vendor, model and name, description, latest version.
+- A **Vendor** and a **Model** field narrow the list, as typed (the names starting with
+  it) or picked from their suggestions (a Bootstrap dropdown menu under the field, drawn
+  by the page rather than a `<datalist>`, so it follows the page's theme: Up and Down go
+  through it, Enter or a click takes a value, Esc closes it): every vendor and model of the controllers
+  database published next to the index (`controllers.json`), with templates or not, the
+  models being those of the vendor typed (all while none is); a model the vendor doesn't
+  make is cleared when the vendor changes. A vendor is also found by another name it sold
+  under (Haute42 for Cosmox). Without the database, only the vendors and models of the
+  templates are suggested, and vendors are found by name only. When nothing is left, the
+  page says "No templates match your filters." The search (name, vendor, model,
+  description) looks only among the templates they leave.
 - A template's page (`#<id>`): the thumbnail large, its description, the versions and
   what changed, a **Download** button (the zip, to import with Tools > Templates > Import
   template...), and how to install it from the app.

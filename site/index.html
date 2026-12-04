@@ -33,6 +33,13 @@
   .version + .version { border-top: 1px solid var(--bs-border-color); }
   /* Never wider than the thumbnail itself (512 px, thumbnail.py's WIDTH): it would blur. */
   #detail .thumb { max-width: 512px; }
+  /* A field and its suggestions (index.js: suggest), Bootstrap's dropdown menu under it:
+     at least as wide as the field, wider for a longer name (never past the window),
+     scrolling down past a dozen values but never sideways. */
+  .suggest { position: relative; width: 200px; }
+  .suggest .dropdown-menu { width: max-content; min-width: 100%; max-width: calc(100vw - 2rem);
+                            max-height: 18rem; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+  .suggest .dropdown-item { overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -43,12 +50,24 @@
 <main class="container">
   <section id="list">
     <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-      <input id="filter" type="search" class="form-control" style="max-width: 360px"
-             placeholder="Filter by name, vendor, description…" aria-label="Filter templates">
-      <select id="vendor" class="form-select w-auto" aria-label="Vendor"></select>
+      <!-- Vendor and model narrow the list (as typed, or picked from their suggestions); the
+           search looks only among the templates they leave. -->
+      <div class="suggest">
+        <input id="vendor" type="search" class="form-control" placeholder="Vendor" aria-label="Vendor"
+               autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vendors">
+        <ul id="vendors" class="dropdown-menu" role="listbox" aria-label="Vendors"></ul>
+      </div>
+      <div class="suggest">
+        <input id="model" type="search" class="form-control" placeholder="Model" aria-label="Model"
+               autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="models">
+        <ul id="models" class="dropdown-menu" role="listbox" aria-label="Models"></ul>
+      </div>
+      <input id="filter" type="search" class="form-control" style="max-width: 300px"
+             placeholder="Search name, description…" aria-label="Search templates">
       <span id="count" class="text-body-secondary small"></span>
     </div>
     <div id="status" class="text-body-secondary py-5">Loading templates.json…</div>
+    <div id="none" class="text-body-secondary py-5" hidden>No templates match your filters.</div>
     <div id="templates" class="row row-cols-1 row-cols-lg-2 g-3"></div>
   </section>
   <section id="detail" hidden></section>
