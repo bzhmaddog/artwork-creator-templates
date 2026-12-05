@@ -86,6 +86,12 @@ class ReadTemplateTest(RepoTestCase):
         elements = [{"kind": "outline", "id": "outline"}, {"kind": "holes", "id": "nowhere"}]
         self.assert_problem(self.add_template(elements=elements), "no group with id 'nowhere'")
 
+    def test_problems_can_be_collected_rather_than_raised(self):
+        problems: list[str] = []
+        t = template_index.read_template(self.add_template(version=None), problems=problems)
+        self.assertEqual(problems, ["version is missing"])
+        self.assertEqual(t["version"], "0.0")
+
     def test_one_outline_exactly(self):
         two = [{"kind": "outline", "id": "outline"}, {"kind": "outline", "id": "buttons"}]
         self.assert_problem(self.add_template(elements=two), "exactly one outline element, has 2")
@@ -587,13 +593,11 @@ class DownloadTest(RepoTestCase):
 class PreviewTest(RepoTestCase):
     def test_the_working_trees_templates_with_their_files(self):
         self.add_template()
-        self.add_template("broken", version="x")
         self.write("site/index.html", "<html></html>")
         out = self.root / "preview"
         with mock.patch.object(template_index, "SITE", self.root / "site"), \
              mock.patch.object(template_index, "draw_thumbnail", return_value=FAKE_JPEG):  # fmt: skip
-            _, log = quiet(template_index.cmd_preview, args(out=str(out)))
-        self.assertIn("skipped broken", log)
+            quiet(template_index.cmd_preview, args(out=str(out)))
         index = json.loads((out / "templates.json").read_text())
         self.assertEqual(index["name"], "Test (preview)")
         [t] = index["templates"]
@@ -616,16 +620,51 @@ class PreviewTest(RepoTestCase):
         with zipfile.ZipFile(out / t["versions"][0]["file"]["url"]) as z:
             self.assertNotIn("notes.txt", " ".join(z.namelist()))
 
-    def test_a_template_that_cant_be_drawn_is_skipped(self):
+    def test_templates_with_problems_are_listed_too(self):
+        self.add_template()
+        self.add_template("broken", version="x")
+        self.write("templates/unreadable/template.json", "{")
+        self.add_template("Not An Id")
+        self.write("site/index.html", "<html></html>")
+        out = self.root / "preview"
+        with mock.patch.object(template_index, "SITE", self.root / "site"), \
+             mock.patch.object(template_index, "draw_thumbnail", return_value=FAKE_JPEG):  # fmt: skip
+            _, log = quiet(template_index.cmd_preview, args(out=str(out)))
+        self.assertIn("broken: listed with problems: version 'x' is not x.y", log)
+        self.assertIn("skipped unreadable: can't read template.json", log)
+        self.assertIn("skipped Not An Id: its folder name is not an id", log)
+        index = json.loads((out / "templates.json").read_text())
+        self.assertEqual([t["id"] for t in index["templates"]], ["acme-pad", "broken"])
+
+    def test_its_other_released_versions_follow(self):
+        self.add_template(version="1.2")
+        self.write_index([index_entry(versions=("1.0", "1.2"))])
+        self.write("site/index.html", "<html></html>")
+        out = self.root / "preview"
+        with mock.patch.object(template_index, "SITE", self.root / "site"), \
+             mock.patch.object(template_index, "draw_thumbnail", return_value=FAKE_JPEG), \
+             mock.patch.object(template_index, "download", return_value=FAKE_JPEG):  # fmt: skip
+            quiet(template_index.cmd_preview, args(out=str(out)))
+        [t] = json.loads((out / "templates.json").read_text())["templates"]
+        self.assertEqual(t["latest"], "1.2")
+        self.assertEqual([v["version"] for v in t["versions"]], ["1.2", "1.0"])
+        self.assertEqual(t["versions"][0]["file"]["url"], "files/acme-pad-1.2.zip")
+        self.assertTrue(t["versions"][1]["file"]["url"].startswith("https://github.com/"))
+        self.assertTrue((out / "thumbnails" / "acme-pad-1.0.jpg").is_file())
+
+    def test_a_template_that_cant_be_drawn_gets_a_blank_thumbnail(self):
         self.add_template()
         self.add_template("bad", svg=SVG.replace('r="12"', 'r="12mm"'))
         self.write("site/index.html", "<html></html>")
         out = self.root / "preview"
         with mock.patch.object(template_index, "SITE", self.root / "site"):
             _, log = quiet(template_index.cmd_preview, args(out=str(out)))
-        self.assertIn("skipped bad: can't draw its thumbnail", log)
+        self.assertIn("bad: can't draw its thumbnail", log)
+        self.assertIn("listed with a blank thumbnail", log)
         index = json.loads((out / "templates.json").read_text())
-        self.assertEqual([t["id"] for t in index["templates"]], ["acme-pad"])
+        self.assertEqual([t["id"] for t in index["templates"]], ["acme-pad", "bad"])
+        bad = index["templates"][1]["versions"][0]
+        self.assertTrue((out / bad["thumbnail"]["url"]).read_bytes().startswith(b"\xff\xd8"))
 
 
 class ServeTest(unittest.TestCase):

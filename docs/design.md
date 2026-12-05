@@ -225,8 +225,14 @@ card per entry; no build step):
   `controllers.json` at the site's root (`controllers.py build`), checked first like the
   templates. It is for the app, which will read it; the page doesn't use it.
 - `make serve` builds the same site from the working tree (each template at its folder's
-  version, released or not, with its zip and thumbnail) and serves it at
+  version, released or not, with its zip and thumbnail, then its other released versions
+  from `templates.json`, their files on GitHub) and serves it at
   `http://127.0.0.1:8766/`, to see a template as the site will show it before releasing it.
+  It lists every template of `templates/`, even one `make validate` refuses (its problems
+  printed; a blank thumbnail when its own can't be drawn), so that an app pointed at it can
+  be tried on any template; only one that can't be read at all (`template.json` or
+  `template.svg` unreadable, a symlink) or whose folder name isn't an id is left out. The GitHub page shows only what
+  `templates.json` indexes.
 
 ## Submissions
 

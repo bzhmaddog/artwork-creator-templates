@@ -213,10 +213,13 @@ def engines_errors(where, holder):
     return []
 
 
-def read_template(folder, strays=None):
+def read_template(folder, strays=None, problems=None):
     """The template in folder, checked: {id, folder, config, version, files (the names of the
     files it is made of, which its zip holds)}. Raises Error listing every problem. Files that
-    aren't the template's are one, unless strays is a list: they are added to it instead."""
+    aren't the template's are one, unless strays is a list: they are added to it instead.
+    When problems is a list, the template's problems are added to it rather than raised,
+    except those that leave nothing to read (a symlink, template.json or template.svg
+    unreadable): the template is returned as it is (make serve lists every template)."""
     folder = Path(folder)
     name = folder.name
     # Before anything is read: a symlink would make a release read, and publish in its zip,
@@ -253,9 +256,14 @@ def read_template(folder, strays=None):
             strays.append(p.name)
         else:
             errors.append(f"{p.name}: not a file of a template ({CONFIG}, {DRAWING}, its reference, {README})")
-    if errors:
+    if errors and problems is None:
         raise Error(f"{name}: " + "; ".join(errors))
-    return {"id": name, "folder": folder, "config": config, "version": config["version"], "files": sorted(files)}
+    if problems is not None:
+        problems += errors
+    # A version that isn't x.y (listed by make serve all the same) names its files as 0.0.
+    version = config.get("version")
+    version = version if isinstance(version, str) and VERSION_RE.match(version) else "0.0"
+    return {"id": name, "folder": folder, "config": config, "version": version, "files": sorted(files)}
 
 
 def template_dirs():
@@ -326,9 +334,19 @@ def draw_thumbnail(folder):
         raise Error(f"{Path(folder).name}: can't draw its thumbnail: {e}") from e
 
 
-def release_files(t):
-    """The files a release publishes: {asset name: bytes}."""
-    image = draw_thumbnail(t["folder"])
+def blank_thumbnail(folder):
+    """A thumbnail with nothing drawn on its page, for a preview of a template whose own can't
+    be drawn."""
+    import thumbnail
+
+    return thumbnail.blank(folder)
+
+
+def release_files(t, image=None):
+    """The files a release publishes: {asset name: bytes}; image is its thumbnail, drawn when
+    not given."""
+    if image is None:
+        image = draw_thumbnail(t["folder"])
     return {f"{t['id']}.zip": zip_bytes(t, image), THUMBNAIL: image}
 
 
@@ -769,9 +787,29 @@ def cmd_site_assets(args):
     print(f"{count} thumbnail(s) in {out / 'thumbnails'}")
 
 
+def released_elsewhere(indexed, version, out):
+    """The versions of indexed (a template's entry in templates.json, or None) other than
+    version, as released: their files on GitHub, their thumbnails downloaded into out, as the
+    Pages workflow does (one that can't be is left as it is, with a warning)."""
+    versions = []
+    for v in (indexed or {}).get("versions", []):
+        if v["version"] == version:
+            continue
+        try:
+            path = out / thumbnail_path(indexed["id"], v["version"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            f = v["thumbnail"]
+            path.write_bytes(download(f["url"], f["size"], f["sha256"]))
+        except (Error, OSError) as e:
+            print(f"{indexed['id']} {v['version']}: no thumbnail on the page: {e}", file=sys.stderr)
+        versions.append(v)
+    return versions
+
+
 def cmd_preview(args):
     """The site with an index of the working tree's templates, each at its folder's version,
-    files next to it: what the page will show once they are released."""
+    files next to it, then its other versions templates.json has, from their releases: what
+    the page will show once they are released, and what an app pointed at it is offered."""
     out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
@@ -780,12 +818,25 @@ def cmd_preview(args):
     templates = []
     for folder in template_dirs():
         strays: list[str] = []
+        problems: list[str] = []
         try:
-            t = read_template(folder, strays)
-            files = release_files(t)
+            t = read_template(folder, strays, problems)
         except Error as e:
             print(f"skipped {e}", file=sys.stderr)
             continue
+        if problems:
+            # Listed all the same: the preview shows every template of the folder; make validate
+            # refuses them.
+            print(f"{t['id']}: listed with problems: {'; '.join(problems)}", file=sys.stderr)
+        if not ID_RE.match(t["id"]):
+            # Its files' URLs are made from it.
+            print(f"skipped {t['id']}: its folder name is not an id", file=sys.stderr)
+            continue
+        try:
+            files = release_files(t)
+        except Error as e:
+            print(f"{e}: listed with a blank thumbnail", file=sys.stderr)
+            files = release_files(t, blank_thumbnail(t["folder"]))
         if strays:
             # Left out of its zip; make validate refuses them.
             print(f"{t['id']}: ignored {', '.join(strays)}: not a file of a template", file=sys.stderr)
@@ -799,7 +850,11 @@ def cmd_preview(args):
             refs[key] = {"url": path.as_posix(), "sha256": sha256(files[name]), "size": len(files[name])}
         old = next((v for v in released.get(t["id"], {}).get("versions", []) if v["version"] == t["version"]), None)
         changes = old.get("changes") if old else "Not released yet"
-        templates.append(template_entry(t, refs, changes, old["released"] if old else None))
+        entry = template_entry(t, refs, changes, old["released"] if old else None)
+        entry["versions"] += released_elsewhere(released.get(t["id"]), t["version"], out)
+        entry["versions"].sort(key=lambda v: version_key(v["version"]), reverse=True)
+        entry["latest"] = entry["versions"][0]["version"]
+        templates.append(entry)
     index = {"format": 1, "name": read_index().get("name", "Templates") + " (preview)", "templates": templates}
     (out / "templates.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"preview of {len(templates)} template(s) in {out}")

@@ -149,6 +149,15 @@ class DrawTest(unittest.TestCase):
         hole = drawn[0][2][0][0]
         self.assertAlmostEqual(min(x for x, _ in hole), 5)
 
+    def test_a_blank_thumbnail_of_the_page(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow isn't installed")
+        folder = self.template(f'<svg {NS} width="10mm" height="10mm"/>', [])
+        with Image.open(io.BytesIO(thumbnail.blank(folder))) as image:
+            self.assertEqual(image.size, (thumbnail.WIDTH, round(210 * thumbnail.WIDTH / 297)))
+
     def test_a_jpeg_as_wide_as_the_thumbnail(self):
         try:
             from PIL import Image
