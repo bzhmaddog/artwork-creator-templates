@@ -20,8 +20,9 @@
 <script src="index.js" defer></script>
 <style>
   .container { max-width: 1100px; }
-  /* Thumbnails keep their page's proportions; a missing one leaves the same space. */
-  .thumb { width: 100%; height: auto; aspect-ratio: 297 / 210; object-fit: contain; background: #fff; border-radius: var(--bs-border-radius); }
+  /* Thumbnails keep their page's proportions; a missing one leaves the same space. The
+     padding, white as the thumbnail's page, leaves room around the outline. */
+  .thumb { width: 100%; height: auto; aspect-ratio: 297 / 210; object-fit: contain; padding: 4%; background: #fff; border-radius: var(--bs-border-radius); }
   .template-card { color: inherit; text-decoration: none; transition: border-color .15s; }
   /* A card's thumbnail beside its text, at a fixed width so the cards line up. */
   .card-thumb { flex: 0 0 45%; }

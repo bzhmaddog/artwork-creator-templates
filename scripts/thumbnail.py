@@ -490,12 +490,30 @@ def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]],
     return config, drawn, width, height
 
 
+def blank(folder: Path) -> bytes:
+    """A thumbnail of the template's page with nothing drawn on it (an A4 in landscape when its
+    page can't be read), for a preview of a template whose own thumbnail can't be drawn."""
+    try:
+        config = json.loads((Path(folder) / "template.json").read_text(encoding="utf-8"))
+        page = page_mm(config.get("page") or {})
+    except (OSError, ValueError, AttributeError, Error):
+        page = page_mm({"size": "A4", "orientation": "landscape"})
+    return _jpeg([], page, 0, 0)
+
+
 def draw(folder: Path) -> bytes:
     """The thumbnail of the template in folder, as JPEG bytes."""
+    config, drawn, width, height = elements(Path(folder))
+    return _jpeg(drawn, page_mm(config.get("page") or {}), width, height)
+
+
+def _jpeg(
+    drawn: list[tuple[str, str, list[Polyline]]], page: tuple[float, float], width: float, height: float
+) -> bytes:
+    """The thumbnail: the page, the elements drawn centered on it, as JPEG bytes."""
     from PIL import Image, ImageDraw
 
-    config, drawn, width, height = elements(Path(folder))
-    pw, ph = page_mm(config.get("page") or {})
+    pw, ph = page
     scale = WIDTH * SUPERSAMPLE / pw
     ox, oy = (pw - width) / 2, (ph - height) / 2
     image = Image.new("RGB", (WIDTH * SUPERSAMPLE, round(ph * scale)), PAGE_COLOR)
