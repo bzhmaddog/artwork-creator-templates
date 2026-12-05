@@ -7,14 +7,6 @@
       "id": "pxn-pxn-0082",
       "name": "PXN-0082",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "Xbox One",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": "Budget",
       "sources": [],
       "last_checked": null

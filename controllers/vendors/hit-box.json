@@ -7,13 +7,6 @@
       "id": "hit-box-cross-up",
       "name": "Cross|Up",
       "type": "hybrid",
-      "platforms": [
-        "PS5",
-        "PS4",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": "Leverless plus removable lever",
       "sources": [],
       "last_checked": null
@@ -22,15 +15,6 @@
       "id": "hit-box-hit-box",
       "name": "Hit Box",
       "type": "leverless",
-      "platforms": [
-        "PS5",
-        "PS4",
-        "PS3",
-        "Xbox Series X|S",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": "The original all-button layout; platform depends on PCB",
       "sources": [],
       "last_checked": null
@@ -39,12 +23,6 @@
       "id": "hit-box-smash-box",
       "name": "Smash Box",
       "type": "leverless",
-      "platforms": [
-        "GameCube",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": "Super Smash Bros. oriented, analog modifiers",
       "sources": [],
       "last_checked": null

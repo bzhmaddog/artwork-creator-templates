@@ -30,12 +30,8 @@ once it passes.
 - **IDs are permanent.** Model id = `<vendor id>-<model slug>`. If a model is renamed, change
   `name`, never `id`.
 - **New vendor**: a new file `vendors/<id>.json`; the file name must equal the vendor `id`.
-- **Platforms** come from the fixed list in the schema. Add a new value there first if
-  needed (a new console, say).
 - **Sources**: add at least one URL when you add or change facts, and set `last_checked` to
   today's date. `last_checked` without `sources` is rejected.
-- `year: null` means "not confirmed", not "unknown forever": fill it once a source
-  confirms it.
 - `vendors/independent.json` is a holding area for models whose maker isn't identified yet;
   move them out when known.
 - **The schema** is checked by a small validator of the JSON Schema keywords it uses

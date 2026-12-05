@@ -7,10 +7,6 @@
       "id": "nintendo-nes-advantage",
       "name": "NES Advantage",
       "type": "arcade_stick",
-      "platforms": [
-        "NES"
-      ],
-      "year": 1987,
       "notes": "Turbo and slow-motion",
       "sources": [],
       "last_checked": null
@@ -19,10 +15,6 @@
       "id": "nintendo-super-advantage",
       "name": "Super Advantage",
       "type": "arcade_stick",
-      "platforms": [
-        "SNES"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null

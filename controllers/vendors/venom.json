@@ -7,11 +7,6 @@
       "id": "venom-venom-arcade-stick",
       "name": "Venom Arcade Stick",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PC"
-      ],
-      "year": null,
       "notes": "Budget",
       "sources": [],
       "last_checked": null
