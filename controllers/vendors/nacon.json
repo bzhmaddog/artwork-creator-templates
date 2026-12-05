@@ -7,11 +7,6 @@
       "id": "nacon-daija-arcade-stick",
       "name": "Daija Arcade Stick",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PC"
-      ],
-      "year": null,
       "notes": "Developed with Brook; also PS5 compatible variant",
       "sources": [],
       "last_checked": null

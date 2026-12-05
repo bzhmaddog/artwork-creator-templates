@@ -7,12 +7,6 @@
       "id": "8bitdo-arcade-controller",
       "name": "Arcade Controller",
       "type": "leverless",
-      "platforms": [
-        "Switch",
-        "Switch 2",
-        "PC"
-      ],
-      "year": 2025,
       "notes": "First 8BitDo leverless",
       "sources": [
         "https://www.trendhunter.com/trends/8bitdo-all-button-arcade-controller"
@@ -23,12 +17,6 @@
       "id": "8bitdo-arcade-controller-pro",
       "name": "Arcade Controller Pro",
       "type": "leverless",
-      "platforms": [
-        "Switch",
-        "Switch 2",
-        "PC"
-      ],
-      "year": 2026,
       "notes": "Built-in display, 5th programmable button",
       "sources": [
         "https://www.gamereactor.eu/?p=125790",
@@ -40,11 +28,6 @@
       "id": "8bitdo-arcade-stick",
       "name": "Arcade Stick",
       "type": "arcade_stick",
-      "platforms": [
-        "Switch",
-        "PC"
-      ],
-      "year": 2019,
       "notes": "Wireless; easy to mod",
       "sources": [],
       "last_checked": null
@@ -53,12 +36,6 @@
       "id": "8bitdo-arcade-stick-for-xbox",
       "name": "Arcade Stick for Xbox",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox Series X|S",
-        "Xbox One",
-        "PC"
-      ],
-      "year": 2023,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -67,12 +44,6 @@
       "id": "8bitdo-f30-arcade-joystick",
       "name": "F30 Arcade Joystick",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "Android",
-        "macOS"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -81,13 +52,6 @@
       "id": "8bitdo-nes30-n30-arcade-stick",
       "name": "NES30 / N30 Arcade Stick",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "Android",
-        "macOS",
-        "Switch"
-      ],
-      "year": null,
       "notes": "Retro styling",
       "sources": [],
       "last_checked": null

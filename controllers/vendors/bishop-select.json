@@ -7,11 +7,6 @@
       "id": "bishop-select-maestro",
       "name": "Maestro",
       "type": "leverless",
-      "platforms": [
-        "PC",
-        "Multi (via firmware)"
-      ],
-      "year": null,
       "notes": "Ergonomic",
       "sources": [
         "https://thearcadestick.com/top-ergonomic-controllers/"
@@ -22,11 +17,6 @@
       "id": "bishop-select-opal",
       "name": "Opal",
       "type": "leverless",
-      "platforms": [
-        "PC",
-        "Multi (via firmware)"
-      ],
-      "year": 2026,
       "notes": "Cheaper ergonomic model",
       "sources": [
         "https://thearcadestick.com/top-ergonomic-controllers/"

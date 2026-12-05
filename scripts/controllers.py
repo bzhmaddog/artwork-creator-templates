@@ -13,8 +13,8 @@ controllers/schema/controllers.schema.json before writing it.
 
 The rules beyond the schema: a vendor's id is its file's name, a model's id starts with
 "<vendor id>-" and is unique in the database, models are sorted by id, a model checked
-against sources (last_checked) has sources, last_checked isn't in the future, a year isn't
-past next year, and each file is in the canonical format (fix writes it).
+against sources (last_checked) has sources, and last_checked isn't in the future,
+and each file is in the canonical format (fix writes it).
 
 Standard library only (Python 3.11+): the schema is checked by a small validator of the
 JSON Schema keywords it uses (KEYWORDS). A schema using another keyword is refused rather
@@ -149,7 +149,7 @@ class Schema:
         return node
 
     def errors(self, value: Any, schema: Any = None, path: tuple[Any, ...] = ()) -> Iterator[tuple[str, str]]:
-        """(path, message) for each way value breaks the schema, path as "models/3/year"."""
+        """(path, message) for each way value breaks the schema, path as "models/3/name"."""
         node = self.root if schema is None else schema
         where = "/".join(str(p) for p in path) or "(root)"
         if node is True:
@@ -266,9 +266,6 @@ def model_problems(rel: str, vid: Any, i: int, m: dict, today: datetime.date) ->
         yield f"{rel}: models/{i}: last_checked is set but sources is empty"
     if isinstance(checked, str) and is_date(checked) and checked > today.isoformat():
         yield f"{rel}: models/{i}: last_checked {checked} is in the future"
-    year = m.get("year")
-    if isinstance(year, int) and not isinstance(year, bool) and year > today.year + 1:
-        yield f"{rel}: models/{i}: year {year} is too far in the future"
 
 
 def problems(database: Path, today: datetime.date | None = None) -> list[str]:

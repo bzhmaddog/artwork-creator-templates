@@ -20,8 +20,6 @@ def model(mid, **changes):
         "id": mid,
         "name": "Stick",
         "type": "arcade_stick",
-        "platforms": ["PC"],
-        "year": 2020,
         "notes": None,
         "sources": ["https://example.com/stick"],
         "last_checked": "2026-05-01",
@@ -166,11 +164,11 @@ class ProblemsTest(unittest.TestCase):
         self.assertIn("acme.json: invalid JSON", problems[0])
 
     def test_schema_errors(self):
-        v = vendor(models=[model("acme-stick", type="gamepad", platforms=["Amiga"], sources=["ftp://x"])])
+        v = vendor(models=[model("acme-stick", type="gamepad", sources=["ftp://x"])])
         problems = Database(self, v).problems()
         self.assertEqual(
             [p.split(":")[1].strip() for p in problems],
-            ["models/0/type", "models/0/platforms/0", "models/0/sources/0"],
+            ["models/0/type", "models/0/sources/0"],
         )
 
     def test_a_vendor_that_is_not_an_object(self):
@@ -181,7 +179,7 @@ class ProblemsTest(unittest.TestCase):
         v = vendor(
             "acme",
             models=[
-                model("acme-b", year=2028),
+                model("acme-b"),
                 model("other-a"),
                 model("acme-c", sources=[], last_checked="2026-01-01"),
                 model("acme-d", last_checked="2026-07-01"),
@@ -192,7 +190,6 @@ class ProblemsTest(unittest.TestCase):
         db.write("wrong.json", controllers.canonical(vendor("acme-x")))
         problems = db.problems()
         for expected in (
-            "acme.json: models/0: year 2028 is too far in the future",
             "acme.json: models/1: id 'other-a' must start with 'acme-'",
             "acme.json: models/2: last_checked is set but sources is empty",
             "acme.json: models/3: last_checked 2026-07-01 is in the future",

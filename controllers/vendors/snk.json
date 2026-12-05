@@ -7,10 +7,6 @@
       "id": "snk-neo-geo-aes-joystick-controller",
       "name": "Neo Geo AES Joystick Controller",
       "type": "arcade_stick",
-      "platforms": [
-        "Neo Geo AES"
-      ],
-      "year": 1990,
       "notes": "Stock AES controller",
       "sources": [],
       "last_checked": null
@@ -19,13 +15,6 @@
       "id": "snk-neo-geo-arcade-stick-pro",
       "name": "Neo Geo Arcade Stick Pro",
       "type": "arcade_stick",
-      "platforms": [
-        "Standalone",
-        "PC",
-        "PS4",
-        "Switch"
-      ],
-      "year": 2019,
       "notes": "Includes 20 games",
       "sources": [],
       "last_checked": null

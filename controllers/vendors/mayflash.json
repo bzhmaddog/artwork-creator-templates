@@ -7,12 +7,6 @@
       "id": "mayflash-f101",
       "name": "F101",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "PS3",
-        "Android"
-      ],
-      "year": null,
       "notes": "Budget",
       "sources": [],
       "last_checked": null
@@ -21,15 +15,6 @@
       "id": "mayflash-f300",
       "name": "F300",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "Xbox One",
-        "Xbox 360",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": "Budget, popular mod base",
       "sources": [],
       "last_checked": null
@@ -38,15 +23,6 @@
       "id": "mayflash-f300-elite",
       "name": "F300 Elite",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "Xbox One",
-        "Xbox 360",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -55,15 +31,6 @@
       "id": "mayflash-f500",
       "name": "F500",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "Xbox One",
-        "Xbox 360",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -72,15 +39,6 @@
       "id": "mayflash-f500-elite",
       "name": "F500 Elite",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "Xbox One",
-        "Xbox 360",
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null

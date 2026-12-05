@@ -7,11 +7,6 @@
       "id": "hori-fighting-edge",
       "name": "Fighting Edge",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3",
-        "Xbox 360"
-      ],
-      "year": 2012,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -20,11 +15,6 @@
       "id": "hori-fighting-edge-refined-fighting-edge-ha",
       "name": "Fighting Edge Refined (Fighting Edge Ha)",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PC"
-      ],
-      "year": 2018,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -33,10 +23,6 @@
       "id": "hori-fighting-stick-2",
       "name": "Fighting Stick 2",
       "type": "arcade_stick",
-      "platforms": [
-        "PS2"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -45,10 +31,6 @@
       "id": "hori-fighting-stick-3",
       "name": "Fighting Stick 3",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -57,12 +39,6 @@
       "id": "hori-fighting-stick-alpha",
       "name": "Fighting Stick Alpha",
       "type": "arcade_stick",
-      "platforms": [
-        "PS5",
-        "PS4",
-        "PC"
-      ],
-      "year": 2022,
       "notes": "Several licensed editions",
       "sources": [],
       "last_checked": null
@@ -71,10 +47,6 @@
       "id": "hori-fighting-stick-ex2",
       "name": "Fighting Stick EX2",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360"
-      ],
-      "year": 2008,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -83,11 +55,6 @@
       "id": "hori-fighting-stick-mini-4",
       "name": "Fighting Stick Mini 4",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3"
-      ],
-      "year": null,
       "notes": "Compact",
       "sources": [],
       "last_checked": null
@@ -96,12 +63,6 @@
       "id": "hori-fighting-stick-mini-ps5-ps4",
       "name": "Fighting Stick Mini (PS5/PS4)",
       "type": "arcade_stick",
-      "platforms": [
-        "PS5",
-        "PS4",
-        "PC"
-      ],
-      "year": null,
       "notes": "Compact",
       "sources": [],
       "last_checked": null
@@ -110,10 +71,6 @@
       "id": "hori-fighting-stick-mini-switch",
       "name": "Fighting Stick Mini (Switch)",
       "type": "arcade_stick",
-      "platforms": [
-        "Switch"
-      ],
-      "year": null,
       "notes": "Compact",
       "sources": [],
       "last_checked": null
@@ -122,10 +79,6 @@
       "id": "hori-fighting-stick-ps",
       "name": "Fighting Stick PS",
       "type": "arcade_stick",
-      "platforms": [
-        "PS1"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -134,10 +87,6 @@
       "id": "hori-fighting-stick-ss",
       "name": "Fighting Stick SS",
       "type": "arcade_stick",
-      "platforms": [
-        "Saturn"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -146,10 +95,6 @@
       "id": "hori-fighting-stick-v3",
       "name": "Fighting Stick V3",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -158,10 +103,6 @@
       "id": "hori-real-arcade-pro",
       "name": "Real Arcade Pro",
       "type": "arcade_stick",
-      "platforms": [
-        "PS2"
-      ],
-      "year": 2004,
       "notes": "Start of the RAP line",
       "sources": [],
       "last_checked": null
@@ -170,10 +111,6 @@
       "id": "hori-real-arcade-pro-2",
       "name": "Real Arcade Pro 2",
       "type": "arcade_stick",
-      "platforms": [
-        "PS2"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -182,10 +119,6 @@
       "id": "hori-real-arcade-pro-3",
       "name": "Real Arcade Pro 3",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": 2007,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -194,10 +127,6 @@
       "id": "hori-real-arcade-pro-3-sa",
       "name": "Real Arcade Pro 3 SA",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": null,
       "notes": "Sanwa parts",
       "sources": [],
       "last_checked": null
@@ -206,11 +135,6 @@
       "id": "hori-real-arcade-pro-4-kai",
       "name": "Real Arcade Pro 4 Kai",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3"
-      ],
-      "year": 2014,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -219,11 +143,6 @@
       "id": "hori-real-arcade-pro-4-premium-vlx",
       "name": "Real Arcade Pro 4 Premium VLX",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -232,11 +151,6 @@
       "id": "hori-real-arcade-pro-ex",
       "name": "Real Arcade Pro EX",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360",
-        "PS3"
-      ],
-      "year": 2008,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -245,10 +159,6 @@
       "id": "hori-real-arcade-pro-ex-se",
       "name": "Real Arcade Pro EX-SE",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -257,12 +167,6 @@
       "id": "hori-real-arcade-pro-n-hayabusa",
       "name": "Real Arcade Pro N Hayabusa",
       "type": "arcade_stick",
-      "platforms": [
-        "PS4",
-        "PS3",
-        "PC"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -271,11 +175,6 @@
       "id": "hori-real-arcade-pro-premium-vlx",
       "name": "Real Arcade Pro Premium VLX",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360",
-        "PS3"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -284,11 +183,6 @@
       "id": "hori-real-arcade-pro-v-hayabusa",
       "name": "Real Arcade Pro V Hayabusa",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox One",
-        "PC"
-      ],
-      "year": null,
       "notes": "Hori Hayabusa lever and buttons",
       "sources": [],
       "last_checked": null
@@ -297,11 +191,6 @@
       "id": "hori-real-arcade-pro-v-hayabusa-switch",
       "name": "Real Arcade Pro V Hayabusa (Switch)",
       "type": "arcade_stick",
-      "platforms": [
-        "Switch",
-        "PC"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -310,11 +199,6 @@
       "id": "hori-real-arcade-pro-v-kai",
       "name": "Real Arcade Pro V Kai",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox One",
-        "Xbox 360"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -323,10 +207,6 @@
       "id": "hori-real-arcade-pro-v3-sa",
       "name": "Real Arcade Pro V3 SA",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": 2009,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -335,10 +215,6 @@
       "id": "hori-real-arcade-pro-v3-sa-silent",
       "name": "Real Arcade Pro V3 SA Silent",
       "type": "arcade_stick",
-      "platforms": [
-        "PS3"
-      ],
-      "year": null,
       "notes": "Silent buttons",
       "sources": [],
       "last_checked": null
@@ -347,11 +223,6 @@
       "id": "hori-real-arcade-pro-vlx",
       "name": "Real Arcade Pro VLX",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360",
-        "PS3"
-      ],
-      "year": 2011,
       "notes": "Full-size Vewlix-style panel",
       "sources": [],
       "last_checked": null
@@ -360,10 +231,6 @@
       "id": "hori-real-arcade-pro-vx-sa",
       "name": "Real Arcade Pro VX SA",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360"
-      ],
-      "year": 2009,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -372,10 +239,6 @@
       "id": "hori-real-arcade-pro-vx-sa-kai",
       "name": "Real Arcade Pro VX SA Kai",
       "type": "arcade_stick",
-      "platforms": [
-        "Xbox 360"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null

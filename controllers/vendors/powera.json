@@ -7,10 +7,6 @@
       "id": "powera-fusion-wireless-arcade-stick",
       "name": "Fusion Wireless Arcade Stick",
       "type": "arcade_stick",
-      "platforms": [
-        "Switch"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null

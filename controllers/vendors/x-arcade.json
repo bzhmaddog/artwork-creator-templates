@@ -10,11 +10,6 @@
       "id": "x-arcade-x-arcade-dual-joystick",
       "name": "X-Arcade Dual Joystick",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "Multi (via adapter)"
-      ],
-      "year": null,
       "notes": "Two-player panel",
       "sources": [],
       "last_checked": null
@@ -23,11 +18,6 @@
       "id": "x-arcade-x-arcade-solo",
       "name": "X-Arcade Solo",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "Multi (via adapter)"
-      ],
-      "year": null,
       "notes": null,
       "sources": [],
       "last_checked": null
@@ -36,11 +26,6 @@
       "id": "x-arcade-x-arcade-tankstick",
       "name": "X-Arcade Tankstick",
       "type": "arcade_stick",
-      "platforms": [
-        "PC",
-        "Multi (via adapter)"
-      ],
-      "year": null,
       "notes": "Two-player with trackball",
       "sources": [],
       "last_checked": null

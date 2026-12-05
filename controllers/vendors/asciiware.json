@@ -7,10 +7,6 @@
       "id": "asciiware-fighter-stick-sn",
       "name": "Fighter Stick SN",
       "type": "arcade_stick",
-      "platforms": [
-        "SNES"
-      ],
-      "year": null,
       "notes": "Retro",
       "sources": [],
       "last_checked": null
