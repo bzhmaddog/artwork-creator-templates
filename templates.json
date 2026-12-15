@@ -7,9 +7,24 @@
       "name": "T16",
       "vendor": "Cosmox",
       "model": "T16",
-      "description": "Built from official Cosmox outline file",
-      "latest": "1.1",
+      "description": "Build from an official Cosmox pdf file (display cutout from a scan)",
+      "latest": "1.2",
       "versions": [
+        {
+          "version": "1.2",
+          "released": "2026-12-15",
+          "changes": "Replace jpg ref with pdf and added missing variables",
+          "thumbnail": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.2/thumbnail.jpg",
+            "sha256": "0f1ec22c169008bd51f455baace47b1842c352d4a740f9dfde2475dd4497743f",
+            "size": 28783
+          },
+          "file": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.2/cosmox-t16.zip",
+            "sha256": "900326300819a70193f154fae530fb46dbb1c05aa49f1c8c9b82e2082da19f45",
+            "size": 33263
+          }
+        },
         {
           "version": "1.1",
           "released": "2026-12-04",
