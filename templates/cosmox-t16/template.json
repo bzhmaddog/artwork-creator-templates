@@ -2,24 +2,35 @@
   "name": "T16",
   "vendor": "Cosmox",
   "model": "T16",
-  "description": "Built from official Cosmox outline file",
-  "version": "1.1",
+  "description": "Build from an official Cosmox pdf file (display cutout from a scan)",
+  "version": "1.2",
+  "source": {
+    "name": "T16",
+    "vendor": "Cosmox",
+    "version": "1.1"
+  },
   "page": {
     "size": "A4",
     "orientation": "landscape"
   },
   "elements": [
     {
-      "kind": "holes",
-      "id": "display",
-      "name": "Display",
-      "color": "#fffd00"
-    },
-    {
       "kind": "outline",
       "id": "outline",
-      "name": "Outline",
+      "name": "Trim line",
       "color": "#ff00ff"
+    },
+    {
+      "kind": "holes",
+      "id": "fastener-holes",
+      "name": "Fasteners holes",
+      "color": "#ff8c00"
+    },
+    {
+      "kind": "holes",
+      "id": "menu-buttons",
+      "name": "Menu buttons",
+      "color": "#ff8c00"
     },
     {
       "kind": "holes",
@@ -29,172 +40,206 @@
     },
     {
       "kind": "holes",
-      "id": "menu-buttons",
-      "name": "Menu buttons",
-      "color": "#000000"
-    },
-    {
-      "kind": "holes",
-      "id": "fastener-holes",
-      "name": "Fastener holes",
-      "color": "#ff8c00"
+      "id": "display",
+      "name": "Display",
+      "color": "#fffd00"
     }
   ],
   "variables": [
     {
-      "name": "actionButtonDiameter",
+      "name": "display_corner_radius",
       "kind": "length",
-      "value": 28
+      "value": 1.5
     },
     {
-      "name": "menuButtonDiameter",
+      "name": "display_width",
       "kind": "length",
-      "value": 7
+      "value": 24.0
     },
     {
-      "name": "screwHoleDiameter",
+      "name": "display_height",
+      "kind": "length",
+      "value": 12.8
+    },
+    {
+      "name": "trimline_width",
+      "kind": "length",
+      "value": 296.0
+    },
+    {
+      "name": "trimline_height",
+      "kind": "length",
+      "value": 196.0
+    },
+    {
+      "name": "trimline_corner_radius",
+      "kind": "length",
+      "value": 9.8
+    },
+    {
+      "name": "action_button_diameter",
+      "kind": "length",
+      "value": 28.0
+    },
+    {
+      "name": "menu_button_diameter",
+      "kind": "length",
+      "value": 7.0
+    },
+    {
+      "name": "screw_hole_diameter",
       "kind": "length",
       "value": 3.6
     }
   ],
   "bindings": {
-    "action-buttons-1": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "display-1": {
+      "width": "display_width",
+      "height": "display_height",
+      "corner_radius": "display_corner_radius"
     },
-    "action-buttons-10": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-1": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-11": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-10": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-12": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-11": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-13": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-12": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-14": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-13": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-15": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-14": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-16": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-15": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-2": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-16": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-3": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-2": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-4": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-3": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-5": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-4": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-6": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-5": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-7": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-6": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-8": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-7": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "action-buttons-9": {
-      "width": "actionButtonDiameter",
-      "height": "actionButtonDiameter"
+    "holes-28-0-mm-8": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "fastener-holes-22": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter * 0.9997"
+    "holes-28-0-mm-9": {
+      "width": "action_button_diameter",
+      "height": "action_button_diameter"
     },
-    "fastener-holes-23": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-1": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-24": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-2": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-25": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-3": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-26": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-4": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-27": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-5": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-28": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter"
+    "holes-3-6-mm-6": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-29": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter * 0.9997"
+    "holes-3-6-mm-7": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "fastener-holes-30": {
-      "width": "screwHoleDiameter",
-      "height": "screwHoleDiameter * 0.9997"
+    "holes-3-6-mm-8": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "menu-buttons-17": {
-      "width": "menuButtonDiameter",
-      "height": "menuButtonDiameter"
+    "holes-3-6-mm-9": {
+      "width": "screw_hole_diameter",
+      "height": "screw_hole_diameter"
     },
-    "menu-buttons-18": {
-      "width": "menuButtonDiameter",
-      "height": "menuButtonDiameter"
+    "holes-7-0-mm-1": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
     },
-    "menu-buttons-19": {
-      "width": "menuButtonDiameter",
-      "height": "menuButtonDiameter"
+    "holes-7-0-mm-2": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
     },
-    "menu-buttons-20": {
-      "width": "menuButtonDiameter",
-      "height": "menuButtonDiameter"
+    "holes-7-0-mm-3": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
     },
-    "menu-buttons-21": {
-      "width": "menuButtonDiameter",
-      "height": "menuButtonDiameter"
+    "holes-7-0-mm-4": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "holes-7-0-mm-5": {
+      "width": "menu_button_diameter",
+      "height": "menu_button_diameter"
+    },
+    "outline-1": {
+      "width": "trimline_width",
+      "height": "trimline_height",
+      "corner_radius": "trimline_corner_radius"
     }
   },
   "bindings_origin": [
-    0.5240326,
-    7.0193024
+    0.5000158,
+    7.9999995
   ],
   "reference": {
-    "file": "reference.jpg",
+    "file": "reference.pdf",
     "center": [
-      147.97595,
-      97.9807
+      148.06349,
+      96.97882
     ],
     "size": [
-      301.95627,
-      201.95627
+      215.9,
+      355.6
     ],
-    "rotation": 0,
-    "opacity": 1,
-    "visible": true
+    "rotation": -90.0,
+    "opacity": 1.0,
+    "visible": false
   }
 }
