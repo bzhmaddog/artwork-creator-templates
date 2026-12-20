@@ -170,6 +170,14 @@ def config_errors(config, svg_groups, folder):
             errors.append(f"{where}: name must be a non-empty string")
         if "color" in e and not (isinstance(e["color"], str) and COLOR_RE.match(e["color"])):
             errors.append(f"{where}: color {e['color']!r} is not #rrggbb")
+        # Holes a project can leave out (a mod's extra buttons), and whether it starts without them.
+        for flag in ("optional", "off_by_default"):
+            if flag in e and not isinstance(e[flag], bool):
+                errors.append(f"{where}: {flag} must be true or false")
+        if e.get("optional") is True and e.get("kind") != "holes":
+            errors.append(f"{where}: only holes can be optional")
+        if e.get("off_by_default") is True and e.get("optional") is not True:
+            errors.append(f"{where}: off_by_default needs optional")
     outlines = sum(1 for e in elements if isinstance(e, dict) and e.get("kind") == "outline")
     if elements and outlines != 1:
         errors.append(f"needs exactly one outline element, has {outlines}")

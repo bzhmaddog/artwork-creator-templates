@@ -109,6 +109,21 @@ class ReadTemplateTest(RepoTestCase):
         self.assert_problem(folder, "kind 'anchors'")
         self.assert_problem(folder, "used twice")
 
+    def test_optional_holes(self):
+        fine = [
+            {"kind": "outline", "id": "outline"},
+            {"kind": "holes", "id": "buttons", "optional": True, "off_by_default": True},
+        ]
+        template_index.read_template(self.add_template(elements=fine))
+        wrong = [
+            {"kind": "outline", "id": "outline", "optional": True},
+            {"kind": "holes", "id": "buttons", "optional": "yes", "off_by_default": True},
+        ]
+        folder = self.add_template("b", elements=wrong)
+        self.assert_problem(folder, "only holes can be optional")
+        self.assert_problem(folder, "optional must be true or false")
+        self.assert_problem(folder, "off_by_default needs optional")
+
     def test_other_files_are_refused(self):
         folder = self.add_template()
         (folder / "notes.txt").write_text("x")
