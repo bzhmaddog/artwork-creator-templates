@@ -138,7 +138,9 @@ checks every template folder and the index:
   reference `template.json` names, `README.md` and `thumbnail.jpg` (hidden files aside).
 - `template.json`: a name, an `x.y` version, a page (`size` and `orientation`), an
   optional one-line description, elements of kind `outline` (exactly one) or `holes`,
-  each naming a group of `template.svg`, once, with an optional `#rrggbb` color, and
+  each naming a group of `template.svg`, once, with an optional `#rrggbb` color (holes
+  optionally `optional`, which a project can leave out, and `off_by_default`, both true
+  or false; `off_by_default` only with `optional`), and
   `texts` mapping languages to catalogs, and an optional `engines`: `{"app": "<version
   requirement>"}`, and an optional `verified`, true or false (see the index).
 - `templates.json`: format 1, ids, versions, dates, `latest`, `engines`, `verified` (true or
