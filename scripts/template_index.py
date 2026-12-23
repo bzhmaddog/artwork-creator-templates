@@ -38,8 +38,20 @@ The other commands:
                        OUT/thumbnails/<id>-<version>.jpg, checked (the Pages workflow)
   preview OUT          the browsing page of the working tree's templates in OUT, with
                        their zips and thumbnails, released or not (make serve)
-  serve DIR [--port N] serve DIR at http://127.0.0.1:N/, telling browsers not to cache
-                       anything, so a page changed and built again shows at once (make serve)
+  serve DIR [--port N] [--published URL]
+                       serve DIR at http://127.0.0.1:N/, telling browsers not to cache
+                       anything, so a page changed and built again shows at once (make serve);
+                       DIR is a preview's folder. It also takes templates pushed by the app:
+                         GET /api/upload       {"format": 1, "published": URL (the index this
+                                               working tree is published as), "templates": [ids]}
+                         PUT /api/upload/<id>  a zip as the app exports it, written into
+                                               templates/<id>/ (template_upload.py), then DIR
+                                               is built again; answers what was written, or
+                                               {"error": ...}: 400 (no Content-Length, bad
+                                               id, zip or template), 403, 404, 405, 413 or 500
+                       Requests a web page could send (an Origin header, a Host other than
+                       127.0.0.1:N or localhost:N, a PUT that isn't application/zip) are
+                       refused (403).
 
 Standard library only (Python 3.11+), except build and preview, which draw thumbnails with
 Pillow (thumbnail.py).
@@ -57,6 +69,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -64,6 +77,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parent
+# The index this repository is published as (the Pages workflow), which make serve's upload API
+# tells the app.
+PUBLISHED = "https://bzhmaddog.github.io/artwork-creator-templates/templates.json"
 INDEX = ROOT / "templates.json"
 TEMPLATES = ROOT / "templates"
 SITE = ROOT / "site"
@@ -795,10 +812,18 @@ def cmd_site_assets(args):
     print(f"{count} thumbnail(s) in {out / 'thumbnails'}")
 
 
-def released_elsewhere(indexed, version, out):
+def thumbnail_matches(path, f):
+    """Whether the file at path is the thumbnail the index's entry f describes (size and SHA-256)."""
+    data = path.read_bytes()
+    return len(data) == f["size"] and sha256(data) == f["sha256"]
+
+
+def released_elsewhere(indexed, version, out, reuse=None):
     """The versions of indexed (a template's entry in templates.json, or None) other than
     version, as released: their files on GitHub, their thumbnails downloaded into out, as the
-    Pages workflow does (one that can't be is left as it is, with a warning)."""
+    Pages workflow does (one that can't be is left as it is, with a warning). A thumbnail
+    already in the folder reuse (the preview being replaced) is copied from there instead, if its
+    size and SHA-256 are the index's; otherwise it is downloaded."""
     versions = []
     for v in (indexed or {}).get("versions", []):
         if v["version"] == version:
@@ -807,7 +832,11 @@ def released_elsewhere(indexed, version, out):
             path = out / thumbnail_path(indexed["id"], v["version"])
             path.parent.mkdir(parents=True, exist_ok=True)
             f = v["thumbnail"]
-            path.write_bytes(download(f["url"], f["size"], f["sha256"]))
+            old = reuse / thumbnail_path(indexed["id"], v["version"]) if reuse else None
+            if old and old.is_file() and thumbnail_matches(old, f):
+                shutil.copyfile(old, path)
+            else:
+                path.write_bytes(download(f["url"], f["size"], f["sha256"]))
         except (Error, OSError) as e:
             print(f"{indexed['id']} {v['version']}: no thumbnail on the page: {e}", file=sys.stderr)
         versions.append(v)
@@ -859,7 +888,7 @@ def cmd_preview(args):
         old = next((v for v in released.get(t["id"], {}).get("versions", []) if v["version"] == t["version"]), None)
         changes = old.get("changes") if old else "Not released yet"
         entry = template_entry(t, refs, changes, old["released"] if old else None)
-        entry["versions"] += released_elsewhere(released.get(t["id"]), t["version"], out)
+        entry["versions"] += released_elsewhere(released.get(t["id"]), t["version"], out, getattr(args, "reuse", None))
         entry["versions"].sort(key=lambda v: version_key(v["version"]), reverse=True)
         entry["latest"] = entry["versions"][0]["version"]
         templates.append(entry)
@@ -877,10 +906,134 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+# One push at a time: template_upload.write_upload and the preview's rebuild aren't safe to run
+# twice at once. SWAP_LOCK is held only while the preview's folder is swapped, and by each
+# request while it opens the file it serves, so none finds the folder missing.
+UPLOAD_LOCK = threading.Lock()
+SWAP_LOCK = threading.Lock()
+
+
+def rebuild_preview(out):
+    """Builds the preview again (preview, then controllers.json, as make serve does) beside out,
+    then swaps it in place of out."""
+    out = Path(out)
+    new, old = out.with_name(out.name + ".new"), out.with_name(out.name + ".old")
+    for leftover in (new, old):
+        shutil.rmtree(leftover, ignore_errors=True)
+    try:
+        cmd_preview(argparse.Namespace(out=str(new), reuse=out))
+        controllers = [sys.executable, str(SCRIPTS / "controllers.py"), "build", str(new / "controllers.json")]
+        built = subprocess.run(controllers, capture_output=True, text=True, check=False)
+        print(built.stdout, end="")
+        if built.returncode:
+            raise Error(f"controllers.json: {built.stderr.strip() or built.stdout.strip()}")
+        with SWAP_LOCK:
+            if out.exists():
+                out.replace(old)
+            try:
+                new.replace(out)
+            except BaseException:
+                # Keep serving the previous preview.
+                if old.exists() and not out.exists():
+                    old.replace(out)
+                raise
+    finally:
+        shutil.rmtree(new, ignore_errors=True)
+        shutil.rmtree(old, ignore_errors=True)
+
+
+class UploadHandler(NoCacheHandler):
+    """NoCacheHandler, plus the upload API (module docstring) under /api/."""
+
+    def __init__(self, *a, published, preview_dir, **kw):
+        self.published = published
+        self.preview_dir = Path(preview_dir)
+        super().__init__(*a, **kw)
+
+    def send_head(self):
+        with SWAP_LOCK:
+            return super().send_head()
+
+    def send_json(self, status, body):
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def refuse(self, status, error):
+        # The body, if any, is left unread: the connection is closed after the answer.
+        self.close_connection = True
+        self.send_json(status, {"error": error})
+
+    def refused(self):
+        """Why a request to /api/ is refused (a web page could have sent it), or None."""
+        if self.headers.get("Origin") is not None:
+            return "requests from web pages are refused"
+        port = getattr(self.server, "server_port", None)  # http.server.HTTPServer's
+        if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return f"the Host must be 127.0.0.1:{port} or localhost:{port}"
+        return None
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if not path.startswith("/api/"):
+            super().do_GET()
+        elif reason := self.refused():
+            self.refuse(403, reason)
+        elif path == "/api/upload":
+            ids = [p.name for p in template_dirs()]
+            self.send_json(200, {"format": 1, "published": self.published, "templates": ids})
+        else:
+            self.refuse(404, f"no such API: {path}")
+
+    def do_PUT(self):
+        import template_upload
+
+        path = self.path.split("?", 1)[0]
+        prefix = "/api/upload/"
+        if not path.startswith("/api/"):
+            return self.refuse(405, "only the upload API takes PUT requests")
+        if reason := self.refused():
+            return self.refuse(403, reason)
+        if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/zip":
+            return self.refuse(403, "the body must be Content-Type: application/zip")
+        if not path.startswith(prefix) or not path[len(prefix) :]:
+            return self.refuse(404, f"no such API: {path}")
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            return self.refuse(400, "a Content-Length is needed")
+        if length > template_upload.MAX_UPLOAD:
+            return self.refuse(413, f"the zip is too big (at most {template_upload.MAX_UPLOAD} bytes)")
+        data = self.rfile.read(length) if length > 0 else b""
+        with UPLOAD_LOCK:
+            try:
+                result = template_upload.write_upload(path[len(prefix) :], data)
+            except Error as e:
+                return self.refuse(400, str(e))
+            except (RuntimeError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile) as e:
+                # A zip that can't be read (an encrypted entry, an unsupported compression).
+                return self.refuse(400, f"the zip can't be read: {e}")
+            except Exception as e:
+                return self.refuse(500, f"the template couldn't be written: {e}")
+            try:
+                rebuild_preview(self.preview_dir)
+            except Exception as e:
+                result["warnings"].append(f"the preview couldn't be built again: {e}")
+        self.send_json(200, result)
+
+
+def upload_server(directory, port, published):
+    """make serve's server: directory (a preview's folder) on 127.0.0.1:port, with the upload API."""
+    handler = functools.partial(UploadHandler, directory=str(directory), published=published, preview_dir=directory)
+    return http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
 def cmd_serve(args):
-    handler = functools.partial(NoCacheHandler, directory=str(args.dir))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
-        print(f"Browse http://127.0.0.1:{args.port}/ (Ctrl+C to stop)")
+    with upload_server(args.dir, args.port, args.published) as server:
+        print(f"Browse http://127.0.0.1:{args.port}/ (Ctrl+C to stop); the app pushes templates to it")
         with contextlib.suppress(KeyboardInterrupt):
             server.serve_forever()
 
@@ -945,6 +1098,7 @@ def main():
     s = sub.add_parser("serve")
     s.add_argument("dir")
     s.add_argument("--port", type=int, default=8766)
+    s.add_argument("--published", default=PUBLISHED, help="the index this working tree is published as")
     s.set_defaults(fn=cmd_serve)
     args = ap.parse_args()
     try:
@@ -955,4 +1109,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # template_upload imports this module as template_index: the same one, not a second copy
+    # with its own Error and settings.
+    sys.modules.setdefault("template_index", sys.modules[__name__])
     main()

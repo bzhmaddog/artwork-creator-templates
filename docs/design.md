@@ -24,6 +24,7 @@ templates.json           the index, updated by the "Index" pull requests
 controllers/             the controllers database: vendors/<id>.json, schema/ (its README)
 scripts/
   template_index.py      checks, release steps, index pull request, Pages assets, preview
+  template_upload.py     writes a template pushed by the app into templates/<id>/
   thumbnail.py           draws a template's thumbnail (Pillow)
   controllers.py         checks, formats and merges the controllers database
 tests/                   the scripts' tests (make test)
@@ -235,6 +236,41 @@ card per entry; no build step):
   be tried on any template; only one that can't be read at all (`template.json` or
   `template.svg` unreadable, a symlink) or whose folder name isn't an id is left out. The GitHub page shows only what
   `templates.json` indexes.
+
+## Pushing from the app
+
+The app pushes a template the user edits into a local clone, through an upload API on
+`make serve`'s server (`template_index.py serve`, same port): edit in the app, push, review
+with `git diff`, commit and release as usual. Neither side runs git.
+
+- `GET /api/upload` answers `{"format": 1, "published": "<url>", "templates": [ids]}`: that
+  pushes are accepted, the index this working tree is published as (`--published`, the
+  Makefile's `PUBLISHED`), which the app matches with the repository a template was
+  installed from, and the ids `templates/` has.
+- `PUT /api/upload/<id>`, body: the zip as the app exports it (its files in one top folder,
+  whatever its name). `scripts/template_upload.py` writes only `template.json`,
+  `template.svg` and the reference `template.json` names into `templates/<id>/`, never
+  `thumbnail.jpg`, `README.md`, nor the app's `imported.json` and `source.json`; the rest
+  of the zip is listed as `ignored`. A zip with an absolute path, a `..` or a symlink is
+  refused. An existing template is replaced: its `README.md` and other files stay, a
+  reference no longer named is removed, uncommitted changes are overwritten, and the name
+  in its `template.json` stays the repository's (a push is an update). The folder is built
+  beside the old one and swapped in, so a failed push leaves it as it was.
+- The answer: `{"id", "created", "problems" (what `make validate` will say: written
+  anyway, as the preview lists templates with problems), "warnings" (a released version
+  changed without a new one), "ignored"}`, or `{"error": "..."}` with 400 (bad id, zip that can't be read,
+  `template.json` or `template.svg`, or no `Content-Length`), 403 (a request a web page could
+  send), 404 (no such API), 405 (a PUT outside `/api/`), 413 (over 256 MiB, as the app's import)
+  or 500 (anything else that failed while writing).
+- After each push the page is built again (`preview` and `controllers.json`) beside the
+  served folder and swapped in before the answer; the released versions' thumbnails are
+  copied from the served folder rather than downloaded again. Pushes are written and built
+  one at a time.
+- A web page must not be able to write into the repository through a server on 127.0.0.1:
+  a request carrying an `Origin` header, a `Host` other than `127.0.0.1:<port>` or
+  `localhost:<port>` (DNS rebinding), or a PUT that isn't `Content-Type: application/zip`
+  is refused with 403. A browser can't send such a PUT cross-site without a CORS preflight,
+  which the server never allows.
 
 ## Submissions
 

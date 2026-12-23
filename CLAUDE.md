@@ -28,6 +28,9 @@ and docs/design.md describe everything; the rules that matter most:
 - **The page** (`site/`): plain HTML and a classic script, no build step; values from the
   index only go through `textContent` and checked URLs. `make serve` previews it with the
   working tree's templates.
+- **Pushing from the app**: `make serve` also takes templates the app pushes (`/api/upload`,
+  `scripts/template_upload.py`; docs/design.md "Pushing from the app"). It writes only a
+  template's own files and refuses (403) any request a web page could send: keep both so.
 - **Scripts**: standard library only, except Pillow for drawing. Python 3.11+.
 - **U.S. English** in code, comments and docs, as in the app.
 - **Secrets**: never read `.env` or `.envrc` files, in any folder: not with a file read,

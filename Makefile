@@ -15,7 +15,10 @@
 #   make thumbnail TEMPLATE=cosmox-t16
 #                     draw a template's thumbnail into dist/, as a release does
 #   make serve        the browsing page of the working tree's templates, released or not,
-#                     at http://127.0.0.1:8766/ (SERVE_PORT)
+#                     at http://127.0.0.1:8766/ (SERVE_PORT). The app pushes templates to it
+#                     (its upload API: GET /api/upload says it takes them and that the working
+#                     tree is a copy of PUBLISHED; PUT /api/upload/<id> writes a zip into
+#                     templates/<id>/ and builds the page again)
 #   make tag TEMPLATE=cosmox-t16 MSG="First release"
 #                     tag the template's current version for release (pushing it releases)
 #   make release TEMPLATE=cosmox-t16 MSG="First release"
@@ -38,6 +41,8 @@ COVERAGE ?= $(PYTHON) -m coverage
 MYPY    ?= $(PYTHON) -m mypy
 BOOTSTRAP_PYTHON ?= python3
 SERVE_PORT ?= 8766
+# The index this repository is published as, which make serve tells the app pushing to it.
+PUBLISHED ?= https://bzhmaddog.github.io/artwork-creator-templates/templates.json
 PREVIEW := _site
 
 .PHONY: install hooks lock check validate fetch-tags lint test coverage fmt thumbnail serve tag release mark-verified sync-details clean
@@ -104,7 +109,7 @@ thumbnail:
 serve:
 	$(INDEX) preview $(PREVIEW)
 	$(CONTROLLERS) build $(PREVIEW)/controllers.json
-	$(INDEX) serve $(PREVIEW) --port $(SERVE_PORT)
+	$(INDEX) serve $(PREVIEW) --port $(SERVE_PORT) --published $(PUBLISHED)
 
 # An annotated tag <template>-<version>; its message becomes the version's "changes" in
 # templates.json. Validated first, as the Release workflow does.
