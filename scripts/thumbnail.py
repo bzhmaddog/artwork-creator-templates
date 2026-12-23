@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws a template's thumbnail, thumbnail.jpg: its page in white, the template's frame
 centered on it as the app places it, and each element's shapes in the element's color,
-holes first, the outline on top.
+holes first, the outline on top. Optional holes off by default aren't drawn.
 
   python3 scripts/thumbnail.py templates/<id> thumbnail.jpg
 
@@ -49,6 +49,8 @@ PAGES = {
     "Legal": (215.9, 355.6),
     "Tabloid": (279.4, 431.8),
 }
+# The custom page sizes the app accepts, in mm.
+MIN_PAGE_MM, MAX_PAGE_MM = 20, 1500
 # Millimeters per unit of an SVG length; no unit is px.
 UNITS_MM = {"mm": 1.0, "cm": 10.0, "in": 25.4, "pt": 25.4 / 72, "pc": 25.4 / 6, "px": 25.4 / 96, "": 25.4 / 96}
 # A number of SVG's syntax. Each part matches one way, so it can't backtrack badly, whatever
@@ -466,7 +468,8 @@ def page_mm(page: dict) -> tuple[float, float]:
 
 def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]], float, float]:
     """template.json, then each element's kind, color and outlines in mm on the template's
-    frame (in drawing order: holes first, the outline last), and the frame's size in mm."""
+    frame (in drawing order: holes first, the outline last; without the optional holes a new
+    project leaves out), and the frame's size in mm."""
     config = json.loads((folder / "template.json").read_text(encoding="utf-8"))
     svg = ET.parse(folder / "template.svg").getroot()
     base, width, height = frame(svg)
@@ -475,7 +478,7 @@ def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]],
     drawn = []
     for e in config.get("elements", []):
         group = groups.get(e.get("id"))
-        if group is None:
+        if group is None or (e.get("optional") is True and e.get("off_by_default") is True):
             continue
         # The transforms of its ancestors, from the root down, then its own.
         chain = [group]
@@ -496,7 +499,9 @@ def blank(folder: Path) -> bytes:
     try:
         config = json.loads((Path(folder) / "template.json").read_text(encoding="utf-8"))
         page = page_mm(config.get("page") or {})
-    except (OSError, ValueError, AttributeError, Error):
+        if not all(MIN_PAGE_MM <= side <= MAX_PAGE_MM for side in page):
+            raise Error(f"page size {page} is out of range")
+    except (OSError, ValueError, TypeError, AttributeError, Error):
         page = page_mm({"size": "A4", "orientation": "landscape"})
     return _jpeg([], page, 0, 0)
 

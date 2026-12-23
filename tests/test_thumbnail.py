@@ -149,6 +149,23 @@ class DrawTest(unittest.TestCase):
         hole = drawn[0][2][0][0]
         self.assertAlmostEqual(min(x for x, _ in hole), 5)
 
+    def test_optional_holes_off_by_default_arent_drawn(self):
+        svg = f"""<svg {NS} width="100mm" height="50mm" viewBox="0 0 100 50">
+          <g id="on"><circle cx="10" cy="25" r="5"/></g>
+          <g id="off"><circle cx="30" cy="25" r="5"/></g>
+          <g id="outline"><rect width="100" height="50"/></g>
+        </svg>"""
+        folder = self.template(
+            svg,
+            [
+                {"kind": "outline", "id": "outline"},
+                {"kind": "holes", "id": "on", "color": "#111111", "optional": True},
+                {"kind": "holes", "id": "off", "color": "#222222", "optional": True, "off_by_default": True},
+            ],
+        )
+        _, drawn, _, _ = thumbnail.elements(folder)
+        self.assertEqual([c for _, c, _ in drawn], ["#111111", "#ff00ff"])
+
     def test_a_blank_thumbnail_of_the_page(self):
         try:
             from PIL import Image

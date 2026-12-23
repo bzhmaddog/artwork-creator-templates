@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import functools
 import hashlib
+import http.client
 import http.server
 import io
 import json
@@ -12,13 +13,17 @@ import pathlib
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
+import urllib.error
 import urllib.request
 import zipfile
 from unittest import mock
 
+import template_upload
+
 import template_index
-from tests.repo import SVG, RepoTestCase, index_entry, release_version
+from tests.repo import SVG, RepoTestCase, config, index_entry, release_version
 
 FAKE_JPEG = b"\xff\xd8 a thumbnail \xff\xd9"
 
@@ -698,6 +703,269 @@ class ServeTest(unittest.TestCase):
                     self.assertEqual(r.headers["Cache-Control"], "no-store")
                     self.assertEqual(r.read(), b"ok")
                 server.shutdown()
+
+
+PUB = "https://example.com/templates.json"
+
+
+def pushed_zip(**extra):
+    """A template as the app exports it: its files in one top folder."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("Acme - New/template.json", json.dumps(config(**extra)))
+        z.writestr("Acme - New/template.svg", SVG)
+    return out.getvalue()
+
+
+class UploadServerTest(RepoTestCase):
+    """make serve's upload API, on a server on port 0 serving a preview of self.root."""
+
+    def setUp(self):
+        super().setUp()
+        self.add_template()
+        self.write("site/index.html", "<html></html>")
+        # Quiet: the preview's and the server's logs go to sys.stdout and sys.stderr.
+        for patcher in (
+            mock.patch.object(template_index, "SITE", self.root / "site"),
+            mock.patch.object(template_index, "draw_thumbnail", return_value=FAKE_JPEG),
+            mock.patch.object(template_index, "download", return_value=FAKE_JPEG),
+            mock.patch("sys.stdout", io.StringIO()),
+            mock.patch("sys.stderr", io.StringIO()),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.out = self.root / "preview"
+        template_index.rebuild_preview(self.out)
+        server = template_index.upload_server(self.out, 0, PUB)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.url = f"http://127.0.0.1:{server.server_address[1]}"
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def request(self, method, path, data=None, headers=None):
+        """(status, JSON body) of a request to the server."""
+        req = urllib.request.Request(self.url + path, data=data, method=method, headers=headers or {})
+        try:
+            with self.opener.open(req, timeout=60) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            with e:
+                return e.code, json.loads(e.read())
+
+    def put(self, path, data, headers=None):
+        return self.request("PUT", path, data, {"Content-Type": "application/zip", **(headers or {})})
+
+    def preview_ids(self):
+        return [t["id"] for t in json.loads((self.out / "templates.json").read_text())["templates"]]
+
+    def test_get_says_uploads_are_accepted(self):
+        self.assertEqual(
+            self.request("GET", "/api/upload"), (200, {"format": 1, "published": PUB, "templates": ["acme-pad"]})
+        )
+
+    def test_the_page_is_still_served(self):
+        with self.opener.open(self.url + "/index.html", timeout=10) as r:
+            self.assertEqual(r.read(), b"<html></html>")
+
+    def test_put_writes_and_rebuilds_the_preview(self):
+        status, body = self.put("/api/upload/acme-new", pushed_zip())
+        self.assertEqual(status, 200)
+        self.assertEqual(body["id"], "acme-new")
+        self.assertTrue(body["created"])
+        self.assertTrue((self.root / "templates/acme-new/template.json").is_file())
+        self.assertEqual(self.preview_ids(), ["acme-new", "acme-pad"])
+        self.assertTrue((self.out / "controllers.json").is_file())
+        self.assertFalse(self.out.with_name("preview.new").exists())
+
+    def test_browser_requests_are_refused(self):
+        for method, headers in (
+            ("PUT", {"Origin": "https://evil.example"}),
+            ("PUT", {"Host": "evil.example:1234"}),
+            ("PUT", {"Content-Type": "text/plain"}),
+            ("GET", {"Origin": "https://evil.example"}),
+            ("GET", {"Host": "evil.example:1234"}),
+        ):
+            with self.subTest(method=method, headers=headers):
+                if method == "PUT":
+                    status, body = self.put("/api/upload/acme-new", pushed_zip(), headers)
+                else:
+                    status, body = self.request("GET", "/api/upload", headers=headers)
+                self.assertEqual(status, 403)
+                self.assertIn("error", body)
+        self.assertFalse((self.root / "templates/acme-new").exists())
+
+    def test_localhost_is_accepted(self):
+        port = self.url.rsplit(":", 1)[1]
+        self.assertEqual(self.request("GET", "/api/upload", headers={"Host": f"localhost:{port}"})[0], 200)
+
+    def test_too_large_is_refused_before_reading(self):
+        headers = {"Content-Length": str(template_upload.MAX_UPLOAD + 1)}
+        status, body = self.put("/api/upload/acme-new", b"x", headers)
+        self.assertEqual(status, 413)
+        self.assertIn("error", body)
+        self.assertFalse((self.root / "templates/acme-new").exists())
+
+    def test_a_refused_push_still_sending_gets_its_answer(self):
+        # More than the socket buffers hold: the client is still sending when it is refused.
+        body = b"x" * (32 * 1024 * 1024)
+        with mock.patch.object(template_upload, "MAX_UPLOAD", 1024):
+            self.assertEqual(self.put("/api/upload/acme-new", body)[0], 413)
+        self.assertEqual(self.put("/api/upload/acme-new", body, {"Origin": "https://evil.example"})[0], 403)
+
+    def test_malformed_templates_do_not_stop_the_rebuild(self):
+        malformed: list[dict] = [
+            {"elements": ["outline"]},
+            {"elements": 3},
+            {"elements": [{"kind": [], "id": []}]},
+            {"page": {"size": ["A4"]}},
+            {"page": {"size": [1, 10000000]}},
+            {"page": []},
+        ]
+        for i, extra in enumerate(malformed):
+            with self.subTest(extra=extra):
+                pushed = io.BytesIO()
+                with zipfile.ZipFile(pushed, "w") as z:
+                    z.writestr("template.json", json.dumps(config(**extra)))
+                    z.writestr("template.svg", SVG)
+                status, body = self.put(f"/api/upload/acme-bad{i}", pushed.getvalue())
+                self.assertEqual(status, 200)
+                self.assertTrue(body["problems"])
+                self.assertEqual(body["warnings"], [])
+                self.assertIn(f"acme-bad{i}", self.preview_ids())
+
+    def test_a_push_does_not_retry_a_missing_thumbnail(self):
+        self.add_template(version="1.2")
+        self.indexed_thumbnail(FAKE_JPEG)
+        (self.out / "thumbnails/acme-pad-1.0.jpg").unlink(missing_ok=True)
+        with mock.patch.object(template_index, "download", side_effect=template_index.Error("offline")) as download:
+            template_index.rebuild_preview(self.out)
+        self.assertEqual(download.call_args.kwargs["attempts"], 1)
+
+    def test_a_bad_zip_is_400_with_its_error(self):
+        self.assertEqual(self.put("/api/upload/acme-new", b"not a zip")[0], 400)
+        status, body = self.put("/api/upload/Not-An-Id", pushed_zip())
+        self.assertEqual(status, 400)
+        self.assertIn("not a template id", body["error"])
+
+    def test_an_answer_never_holds_html_from_the_request(self):
+        req = urllib.request.Request(self.url + "/api/<script>&", method="GET")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.opener.open(req, timeout=10)
+        with caught.exception as e:
+            body = e.read()
+            self.assertEqual(e.headers["X-Content-Type-Options"], "nosniff")
+        self.assertNotIn(b"<", body)
+        self.assertIn("/api/<script>&", json.loads(body)["error"])
+
+    def test_only_an_id_and_a_version_reach_git(self):
+        for template_id, version in (("--output=x", "1.0"), ("acme-pad", "1.0\n"), ("acme-pad", "--x")):
+            with (
+                self.subTest(id=template_id, version=version),
+                mock.patch.object(subprocess, "run", side_effect=AssertionError("git ran")),
+                self.assertRaises(template_index.Error),
+            ):
+                template_index.changed_since_release(template_id, version)
+
+    def test_other_api_paths_are_404(self):
+        self.assertEqual(self.request("GET", "/api/other")[0], 404)
+        self.assertEqual(self.put("/api/upload/", pushed_zip())[0], 404)
+        self.assertEqual(self.put("/index.html", pushed_zip())[0], 405)
+
+    def test_two_pushes_at_once_both_land(self):
+        real = template_index.rebuild_preview
+        active, overlaps = [], []
+
+        def rebuild(out):
+            active.append(1)
+            if len(active) > 1:
+                overlaps.append(len(active))
+            time.sleep(0.05)
+            try:
+                real(out)
+            finally:
+                active.pop()
+
+        results = {}
+
+        def push(template_id):
+            results[template_id] = self.put(f"/api/upload/{template_id}", pushed_zip())[0]
+            results[template_id + " served"] = (self.out / "templates.json").is_file()
+
+        with mock.patch.object(template_index, "rebuild_preview", rebuild):
+            threads = [threading.Thread(target=push, args=(i,)) for i in ("acme-a", "acme-b")]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual(results, {"acme-a": 200, "acme-b": 200, "acme-a served": True, "acme-b served": True})
+        self.assertEqual(overlaps, [])
+        self.assertEqual(self.preview_ids(), ["acme-a", "acme-b", "acme-pad"])
+
+    def indexed_thumbnail(self, data):
+        thumb = {"sha256": template_index.sha256(data), "size": len(data)}
+        entry = index_entry(versions=("1.0", "1.2"))
+        entry["versions"][0]["thumbnail"].update(thumb)
+        self.write_index([entry])
+
+    def test_released_thumbnails_are_reused_not_downloaded_again(self):
+        self.add_template(version="1.2")
+        self.indexed_thumbnail(FAKE_JPEG)
+        template_index.rebuild_preview(self.out)
+        with mock.patch.object(template_index, "download", side_effect=AssertionError("downloaded")):
+            template_index.rebuild_preview(self.out)
+        self.assertEqual((self.out / "thumbnails/acme-pad-1.0.jpg").read_bytes(), FAKE_JPEG)
+
+    def test_a_served_thumbnail_that_is_not_the_indexed_one_is_downloaded(self):
+        self.add_template(version="1.2")
+        self.indexed_thumbnail(FAKE_JPEG)
+        template_index.rebuild_preview(self.out)
+        (self.out / "thumbnails/acme-pad-1.0.jpg").write_bytes(b"corrupt")
+        template_index.rebuild_preview(self.out)
+        self.assertEqual((self.out / "thumbnails/acme-pad-1.0.jpg").read_bytes(), FAKE_JPEG)
+
+    def test_a_failed_swap_keeps_the_served_preview(self):
+        real = pathlib.Path.replace
+
+        def replace(p, target):
+            if p.name == "preview.new":
+                raise OSError("swap failed")
+            return real(p, target)
+
+        with mock.patch.object(pathlib.Path, "replace", replace), self.assertRaises(OSError):
+            template_index.rebuild_preview(self.out)
+        self.assertTrue((self.out / "templates.json").is_file())
+        self.assertFalse(self.out.with_name("preview.old").exists())
+
+    def test_an_unreadable_zip_is_400(self):
+        for error in (RuntimeError("encrypted"), NotImplementedError("compression")):
+            with self.subTest(error=error), mock.patch.object(template_upload, "write_upload", side_effect=error):
+                status, body = self.put("/api/upload/acme-new", pushed_zip())
+                self.assertEqual(status, 400)
+                self.assertIn("error", body)
+
+    def test_an_unexpected_failure_is_500_with_json(self):
+        with mock.patch.object(template_upload, "write_upload", side_effect=OSError("disk full")):
+            status, body = self.put("/api/upload/acme-new", pushed_zip())
+        self.assertEqual(status, 500)
+        self.assertIn("disk full", body["error"])
+
+    def test_a_failing_rebuild_is_a_warning(self):
+        with mock.patch.object(template_index, "rebuild_preview", side_effect=ValueError("boom")):
+            status, body = self.put("/api/upload/acme-new", pushed_zip())
+        self.assertEqual(status, 200)
+        self.assertTrue(any("boom" in w for w in body["warnings"]))
+
+    def test_a_missing_content_length_is_400(self):
+        host, port = self.url.removeprefix("http://").split(":")
+        conn = http.client.HTTPConnection(host, int(port), timeout=10)
+        conn.putrequest("PUT", "/api/upload/acme-new")
+        conn.putheader("Content-Type", "application/zip")
+        conn.endheaders()
+        response = conn.getresponse()
+        self.assertEqual(response.status, 400)
+        self.assertIn("Content-Length", json.loads(response.read())["error"])
+        conn.close()
 
 
 class PullRequestTest(RepoTestCase):
