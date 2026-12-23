@@ -848,6 +848,25 @@ class UploadServerTest(RepoTestCase):
         self.assertEqual(status, 400)
         self.assertIn("not a template id", body["error"])
 
+    def test_an_answer_never_holds_html_from_the_request(self):
+        req = urllib.request.Request(self.url + "/api/<script>&", method="GET")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.opener.open(req, timeout=10)
+        with caught.exception as e:
+            body = e.read()
+            self.assertEqual(e.headers["X-Content-Type-Options"], "nosniff")
+        self.assertNotIn(b"<", body)
+        self.assertIn("/api/<script>&", json.loads(body)["error"])
+
+    def test_only_an_id_and_a_version_reach_git(self):
+        for template_id, version in (("--output=x", "1.0"), ("acme-pad", "1.0\n"), ("acme-pad", "--x")):
+            with (
+                self.subTest(id=template_id, version=version),
+                mock.patch.object(subprocess, "run", side_effect=AssertionError("git ran")),
+                self.assertRaises(template_index.Error),
+            ):
+                template_index.changed_since_release(template_id, version)
+
     def test_other_api_paths_are_404(self):
         self.assertEqual(self.request("GET", "/api/other")[0], 404)
         self.assertEqual(self.put("/api/upload/", pushed_zip())[0], 404)

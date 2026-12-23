@@ -90,8 +90,8 @@ DRAWING = "template.svg"
 THUMBNAIL = "thumbnail.jpg"
 README = "README.md"
 SVG_NS = "{http://www.w3.org/2000/svg}"
-ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-VERSION_RE = re.compile(r"^\d+\.\d+$")
+ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\Z")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-\d+\.\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -666,20 +666,24 @@ def changed_since_release(template_id, version):
     with (a clone without tags). Only what makes the template counts: its drawing, its
     reference and template.json's settings, not its details (name, vendor, model,
     description), whether it is verified, or its README.md."""
+    # Both may come from a push, and go into git's arguments.
+    if not ID_RE.fullmatch(template_id) or not VERSION_RE.fullmatch(version):
+        raise Error(f"{template_id!r} {version!r}: not a template id and version")
     tag = f"{template_id}-{version}"
-    found = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}"],
+    ref = f"refs/tags/{tag}"
+    found = subprocess.run(["git", "rev-parse", "-q", "--verify", f"{ref}^{{commit}}"],
                            cwd=ROOT, capture_output=True, check=False)  # fmt: skip
     if found.returncode != 0:
         return None
     path = f"templates/{template_id}"
     pathspec = ["--", path, f":(exclude){path}/{THUMBNAIL}", f":(exclude){path}/{README}"]
-    diff = subprocess.run(["git", "diff", "--name-only", tag, *pathspec], cwd=ROOT, capture_output=True, check=False)
+    diff = subprocess.run(["git", "diff", "--name-only", ref, *pathspec], cwd=ROOT, capture_output=True, check=False)
     if diff.returncode != 0:
         raise Error(f"git diff {tag} failed (exit {diff.returncode}): {diff.stderr.decode(errors='replace').strip()}")
     for changed in diff.stdout.decode(errors="replace").splitlines():
         if changed != f"{path}/{CONFIG}":
             return True
-        released = subprocess.run(["git", "show", f"{tag}:{changed}"], cwd=ROOT, capture_output=True, check=False)
+        released = subprocess.run(["git", "show", f"{ref}:{changed}"], cwd=ROOT, capture_output=True, check=False)
         try:
             before = json.loads(released.stdout) if released.returncode == 0 else None
             now = json.loads((ROOT / changed).read_text(encoding="utf-8"))
@@ -983,9 +987,15 @@ class UploadHandler(NoCacheHandler):
             return super().send_head()
 
     def send_json(self, status, body):
-        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        # Errors repeat parts of the request: no browser may take the answer for HTML, by its type
+        # or its content (the same JSON, with these characters escaped).
+        text = json.dumps(body)
+        for char in "&<>":
+            text = text.replace(char, f"\\u{ord(char):04x}")
+        data = text.encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
