@@ -49,6 +49,8 @@ PAGES = {
     "Legal": (215.9, 355.6),
     "Tabloid": (279.4, 431.8),
 }
+# The custom page sizes the app accepts, in mm.
+MIN_PAGE_MM, MAX_PAGE_MM = 20, 1500
 # Millimeters per unit of an SVG length; no unit is px.
 UNITS_MM = {"mm": 1.0, "cm": 10.0, "in": 25.4, "pt": 25.4 / 72, "pc": 25.4 / 6, "px": 25.4 / 96, "": 25.4 / 96}
 # A number of SVG's syntax. Each part matches one way, so it can't backtrack badly, whatever
@@ -496,7 +498,9 @@ def blank(folder: Path) -> bytes:
     try:
         config = json.loads((Path(folder) / "template.json").read_text(encoding="utf-8"))
         page = page_mm(config.get("page") or {})
-    except (OSError, ValueError, AttributeError, Error):
+        if not all(MIN_PAGE_MM <= side <= MAX_PAGE_MM for side in page):
+            raise Error(f"page size {page} is out of range")
+    except (OSError, ValueError, TypeError, AttributeError, Error):
         page = page_mm({"size": "A4", "orientation": "landscape"})
     return _jpeg([], page, 0, 0)
 

@@ -13,7 +13,7 @@ from unittest import mock
 import template_upload
 
 import template_index
-from tests.repo import SVG, RepoTestCase, config
+from tests.repo import SVG, RepoTestCase, config, index_entry
 
 TOP = "Acme - Pad - imported"
 REFERENCE = {"file": "old.png", "center": [0, 0], "size": [1, 1]}
@@ -151,6 +151,59 @@ class WriteUploadTest(RepoTestCase):
         self.assertTrue(r["problems"])
         self.assertTrue((self.folder() / "template.json").exists())
 
+    def test_a_kept_symlink_refuses_the_push_before_anything_is_replaced(self):
+        folder = self.add_template()
+        (folder / "link").symlink_to("/etc/hostname")
+        before = (folder / "template.json").read_bytes()
+        with self.assertRaises(template_index.Error):
+            template_upload.write_upload("acme-pad", good_zip(description="New"))
+        self.assertEqual((folder / "template.json").read_bytes(), before)
+        self.assertEqual([p.name for p in folder.parent.iterdir()], ["acme-pad"])
+
+    def test_an_element_id_that_is_not_text_is_a_problem(self):
+        r = template_upload.write_upload("acme-pad", good_zip(elements=[{"kind": "outline", "id": []}]))
+        self.assertTrue(any("id is missing" in p for p in r["problems"]))
+
+    def test_a_reference_outside_the_folder_is_a_problem_and_never_a_file(self):
+        secret = self.write("secret.txt", "secret")
+        for name in (str(secret), "../../secret.txt"):
+            with self.subTest(name=name):
+                r = template_upload.write_upload("acme-pad", good_zip(reference={**REFERENCE, "file": name}))
+                self.assertTrue(any("reference.file" in p for p in r["problems"]))
+                t = template_index.read_template(self.folder(), problems=[])
+                self.assertEqual(t["files"], ["template.json", "template.svg"])
+
+    def test_a_reference_still_named_but_not_pushed_is_kept(self):
+        folder = self.add_template(reference=REFERENCE)
+        (folder / "old.png").write_bytes(b"old")
+        r = template_upload.write_upload("acme-pad", good_zip(reference=REFERENCE))
+        self.assertEqual(r["problems"], [])
+        self.assertEqual((folder / "old.png").read_bytes(), b"old")
+
+    def test_a_push_stopped_in_its_swap_is_recovered_by_the_next(self):
+        folder = self.add_template()
+        (folder / "README.md").write_text("Measured")
+        folder.replace(folder.with_name(".acme-pad.replaced"))
+        r = template_upload.write_upload("acme-pad", good_zip())
+        self.assertFalse(r["created"])
+        self.assertEqual((folder / "README.md").read_text(), "Measured")
+        self.assertEqual([p.name for p in folder.parent.iterdir()], ["acme-pad"])
+
+    def test_what_validate_refuses_is_a_problem(self):
+        self.write_index([index_entry(versions=("1.0", "1.2"))])
+        folder = self.add_template()
+        (folder / "notes.txt").write_text("x")
+        r = template_upload.write_upload("acme-pad", good_zip())
+        self.assertTrue(any("older than the latest release 1.2" in p for p in r["problems"]))
+        self.assertTrue(any("notes.txt" in p for p in r["problems"]))
+        changed = template_upload.write_upload("acme-pad", good_zip(version="1.2", description="New"))
+        self.assertTrue(any("description" in p for p in changed["problems"]))
+
+    def test_an_unreadable_index_is_a_warning(self):
+        self.write("templates.json", "{")
+        r = template_upload.write_upload("acme-pad", good_zip())
+        self.assertTrue(any("templates.json" in w for w in r["warnings"]))
+
     def test_a_failed_write_leaves_the_folder_as_it_was(self):
         folder = self.add_template()
         before = {p.name: p.read_bytes() for p in folder.iterdir()}
@@ -182,6 +235,11 @@ class ReleasedWarningTest(RepoTestCase):
         changed = app_zip({"template.json": json.dumps(config()), "template.svg": SVG.replace('r="12"', 'r="13"')})
         warnings = template_upload.write_upload("acme-pad", changed)["warnings"]
         self.assertTrue(any("1.0" in w for w in warnings))
+
+    def test_a_released_version_without_its_tag_is_a_warning(self):
+        self.write_index([index_entry()])
+        warnings = template_upload.write_upload("acme-pad", good_zip())["warnings"]
+        self.assertTrue(any("tag" in w for w in warnings))
 
     def test_without_the_tag_there_is_no_warning(self):
         self.assertEqual(template_upload.write_upload("acme-pad", good_zip())["warnings"], [])

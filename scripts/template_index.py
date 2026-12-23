@@ -67,6 +67,7 @@ import io
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -130,6 +131,16 @@ def is_text(v):
     return isinstance(v, str) and bool(v.strip())
 
 
+def reference_name(config):
+    """The file template.json's reference names, or None unless it is a plain, visible file name
+    other than the template's own files: a path could lead out of the template's folder."""
+    reference = config.get("reference")
+    name = reference.get("file") if isinstance(reference, dict) else None
+    if not isinstance(name, str) or not name.strip() or Path(name).name != name or name.startswith("."):
+        return None
+    return None if name in (CONFIG, DRAWING, THUMBNAIL, README) else name
+
+
 def config_errors(config, svg_groups, folder):
     """Problems with a template.json (config), the ids of template.svg's groups being svg_groups."""
     errors = []
@@ -182,7 +193,8 @@ def config_errors(config, svg_groups, folder):
             errors.append(f"{where}: id {group!r} is used twice")
         elif group not in svg_groups:
             errors.append(f"{where}: template.svg has no group with id {group!r}")
-        ids.add(group)
+        if is_text(group):
+            ids.add(group)
         if "name" in e and not is_text(e["name"]):
             errors.append(f"{where}: name must be a non-empty string")
         if "color" in e and not (isinstance(e["color"], str) and COLOR_RE.match(e["color"])):
@@ -238,15 +250,16 @@ def engines_errors(where, holder):
     return []
 
 
-def read_template(folder, strays=None, problems=None):
+def read_template(folder, strays=None, problems=None, template_id=None):
     """The template in folder, checked: {id, folder, config, version, files (the names of the
     files it is made of, which its zip holds)}. Raises Error listing every problem. Files that
     aren't the template's are one, unless strays is a list: they are added to it instead.
     When problems is a list, the template's problems are added to it rather than raised,
     except those that leave nothing to read (a symlink, template.json or template.svg
-    unreadable): the template is returned as it is (make serve lists every template)."""
+    unreadable): the template is returned as it is (make serve lists every template).
+    template_id is the template's id when its folder isn't named by it (a push being built)."""
     folder = Path(folder)
-    name = folder.name
+    name = template_id or folder.name
     # Before anything is read: a symlink would make a release read, and publish in its zip,
     # whatever it points to (another file of the runner, its environment in /proc).
     links = [p.name for p in (folder, *folder.iterdir()) if p.is_symlink()]
@@ -270,9 +283,9 @@ def read_template(folder, strays=None, problems=None):
     groups = {g.get("id") for g in svg.iter(f"{SVG_NS}g")}
     errors += config_errors(config, groups, folder)
     files = [CONFIG, DRAWING]
-    reference = config.get("reference")
-    if isinstance(reference, dict) and is_text(reference.get("file")) and (folder / reference["file"]).is_file():
-        files.append(reference["file"])
+    reference = reference_name(config)
+    if reference and (folder / reference).is_file():
+        files.append(reference)
     # Hidden files (.DS_Store, an editor's) are left out, as git ignores them (.gitignore).
     for p in sorted(folder.iterdir()):
         if p.name.startswith(".") or p.name in (*files, THUMBNAIL, README):
@@ -355,7 +368,9 @@ def draw_thumbnail(folder):
 
     try:
         return thumbnail.draw(folder)
-    except (thumbnail.Error, ValueError, ET.ParseError) as e:
+    except (thumbnail.Error, ET.ParseError, ArithmeticError, AttributeError, LookupError, MemoryError,
+            TypeError, ValueError) as e:  # fmt: skip
+        # A template listed with problems may hold anything (elements that aren't objects).
         raise Error(f"{Path(folder).name}: can't draw its thumbnail: {e}") from e
 
 
@@ -437,19 +452,19 @@ def cmd_prepare(args):
         Path(args.notes).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def download(url, size, digest):
+def download(url, size, digest, attempts=6, timeout=60):
     """The bytes at url, checked against their size and SHA-256; retried, as a release's
-    files may take a moment to be served. Only a GitHub release asset is asked for: the
+    files may take a moment to be served (attempts=1 doesn't). Only a GitHub release asset is asked for: the
     index's files are all release assets (validate checks it)."""
     if not RELEASE_ASSET_RE.fullmatch(url) or ".." in url:
         raise Error(f"{url}: not a GitHub release asset")
-    for attempt in range(6):
+    for attempt in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            with urllib.request.urlopen(url, timeout=timeout) as r:
                 data = r.read()
             break
         except OSError as e:
-            if attempt == 5:
+            if attempt == attempts - 1:
                 raise Error(f"{url}: {e}") from e
             time.sleep(5 * (attempt + 1))
     if len(data) != size or sha256(data) != digest:
@@ -738,9 +753,9 @@ def index_errors(index):
     return errors
 
 
-def folder_errors(t, entry):
-    """Where the template t disagrees with its entry in the index: its details are copied
-    there by each release, so a released version must keep them, and its files too."""
+def entry_errors(t, entry):
+    """Where the template t's version and details disagree with its entry in the index: the
+    details are copied there by each release, so a released version must keep them."""
     latest = entry.get("latest")
     if not isinstance(latest, str) or not VERSION_RE.match(latest):
         return []
@@ -749,12 +764,21 @@ def folder_errors(t, entry):
         return [f"{tid}: {CONFIG} has version {version}, older than the latest release {latest}"]
     if version != latest:
         return []
-    errors = [
+    return [
         f"{tid}: {CONFIG} {k} {t['config'].get(k)!r} differs from templates.json's {entry.get(k)!r}: "
         "copy it there with make sync-details"
         for k in DETAILS
         if t["config"].get(k) != entry.get(k)
     ]
+
+
+def folder_errors(t, entry):
+    """Where the template t disagrees with its entry in the index (entry_errors), or, at the
+    latest released version, its files with that release."""
+    errors = entry_errors(t, entry)
+    tid, version = t["id"], t["version"]
+    if version != entry.get("latest"):
+        return errors
     changed = changed_since_release(tid, version)
     if changed is None:
         print(f"::warning::{tid}: no tag {tid}-{version} here, so its files weren't compared with its release "
@@ -823,7 +847,9 @@ def released_elsewhere(indexed, version, out, reuse=None):
     version, as released: their files on GitHub, their thumbnails downloaded into out, as the
     Pages workflow does (one that can't be is left as it is, with a warning). A thumbnail
     already in the folder reuse (the preview being replaced) is copied from there instead, if its
-    size and SHA-256 are the index's; otherwise it is downloaded."""
+    size and SHA-256 are the index's; otherwise it is downloaded, tried only once with reuse:
+    the app is waiting for the answer to its push."""
+    patience = {"attempts": 1, "timeout": 5} if reuse else {}
     versions = []
     for v in (indexed or {}).get("versions", []):
         if v["version"] == version:
@@ -836,7 +862,7 @@ def released_elsewhere(indexed, version, out, reuse=None):
             if old and old.is_file() and thumbnail_matches(old, f):
                 shutil.copyfile(old, path)
             else:
-                path.write_bytes(download(f["url"], f["size"], f["sha256"]))
+                path.write_bytes(download(f["url"], f["size"], f["sha256"], **patience))
         except (Error, OSError) as e:
             print(f"{indexed['id']} {v['version']}: no thumbnail on the page: {e}", file=sys.stderr)
         versions.append(v)
@@ -911,6 +937,8 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 # request while it opens the file it serves, so none finds the folder missing.
 UPLOAD_LOCK = threading.Lock()
 SWAP_LOCK = threading.Lock()
+# How long a refused push's body is read and dropped, in seconds: in all, and waiting for more.
+DRAIN_SECONDS, DRAIN_IDLE_SECONDS = 60, 5
 
 
 def rebuild_preview(out):
@@ -963,9 +991,20 @@ class UploadHandler(NoCacheHandler):
         self.wfile.write(data)
 
     def refuse(self, status, error):
-        # The body, if any, is left unread: the connection is closed after the answer.
         self.close_connection = True
         self.send_json(status, {"error": error})
+
+    def refuse_unread(self, status, error):
+        """refuse, for a push whose body wasn't read: the rest of it is dropped until the client
+        stops. Closing with data unread resets the connection, and the client, still sending,
+        would never see the answer."""
+        self.refuse(status, error)
+        deadline = time.monotonic() + DRAIN_SECONDS
+        with contextlib.suppress(OSError):
+            self.connection.shutdown(socket.SHUT_WR)
+            self.connection.settimeout(DRAIN_IDLE_SECONDS)
+            while time.monotonic() < deadline and self.rfile.read1(1 << 16):
+                pass
 
     def refused(self):
         """Why a request to /api/ is refused (a web page could have sent it), or None."""
@@ -994,19 +1033,19 @@ class UploadHandler(NoCacheHandler):
         path = self.path.split("?", 1)[0]
         prefix = "/api/upload/"
         if not path.startswith("/api/"):
-            return self.refuse(405, "only the upload API takes PUT requests")
+            return self.refuse_unread(405, "only the upload API takes PUT requests")
         if reason := self.refused():
-            return self.refuse(403, reason)
+            return self.refuse_unread(403, reason)
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/zip":
-            return self.refuse(403, "the body must be Content-Type: application/zip")
+            return self.refuse_unread(403, "the body must be Content-Type: application/zip")
         if not path.startswith(prefix) or not path[len(prefix) :]:
-            return self.refuse(404, f"no such API: {path}")
+            return self.refuse_unread(404, f"no such API: {path}")
         try:
             length = int(self.headers.get("Content-Length", ""))
         except ValueError:
-            return self.refuse(400, "a Content-Length is needed")
+            return self.refuse_unread(400, "a Content-Length is needed")
         if length > template_upload.MAX_UPLOAD:
-            return self.refuse(413, f"the zip is too big (at most {template_upload.MAX_UPLOAD} bytes)")
+            return self.refuse_unread(413, f"the zip is too big (at most {template_upload.MAX_UPLOAD} bytes)")
         data = self.rfile.read(length) if length > 0 else b""
         with UPLOAD_LOCK:
             try:

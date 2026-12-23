@@ -4,9 +4,9 @@
 Only the template's own files are written: template.json, template.svg and the reference
 template.json names. Everything else the zip holds (thumbnail.jpg, imported.json, ...) is
 reported as ignored. When the template exists, its folder is replaced: files that aren't
-the template's (README.md) are kept, the old reference is removed, uncommitted changes are
-overwritten, and the name in template.json stays the repository's. The folder is built beside
-the old one and swapped in, so a failure leaves it as it was.
+the template's (README.md) are kept, a reference no longer named is removed, uncommitted changes
+are overwritten, and the name in template.json stays the repository's. The folder is built beside
+the old one, checked, then swapped in, so a failure leaves it as it was.
 
 Standard library only (Python 3.11+).
 """
@@ -62,11 +62,9 @@ def _base(entries):
 
 
 def _reference(config):
-    """The file name config's reference names, when it is a plain file name."""
-    ref = config.get("reference")
-    name = ref.get("file") if isinstance(ref, dict) else None
-    ok = isinstance(name, str) and name.strip() and name == PurePosixPath(name).name and not name.startswith(".")
-    return name if ok and name not in (CONFIG, DRAWING, *NEVER_WRITTEN) else None
+    """The file name config's reference names, when a push may write it."""
+    name = template_index.reference_name(config)
+    return None if name in NEVER_WRITTEN else name
 
 
 def _read_pushed(data):
@@ -116,10 +114,14 @@ def _existing_config(folder):
 
 
 def _build(folder, staged, contents, config):
-    """The new folder in staged: what folder has that isn't the template's own, then the pushed files."""
+    """The new folder in staged: what folder has that isn't the template's own, then the pushed
+    files. The old reference stays when config still names it and the zip doesn't hold it."""
     staged.mkdir()
     old = _existing_config(folder) if folder.is_dir() else None
-    replaced = {CONFIG, DRAWING, _reference(old) if old else None}
+    replaced = {CONFIG, DRAWING, *contents}
+    old_reference = _reference(old) if old else None
+    if old_reference != _reference(config):
+        replaced.add(old_reference)
     if folder.is_dir():
         for p in folder.iterdir():
             if p.name in replaced:
@@ -150,6 +152,31 @@ def _swap(folder, staged, backup):
         shutil.rmtree(backup, ignore_errors=True)
 
 
+def _index_problems(t, warnings):
+    """What make validate will say of t and its entry in the index."""
+    try:
+        entries = template_index.read_index()["templates"]
+        entry = next((e for e in entries if e.get("id") == t["id"]), None)
+        return template_index.entry_errors(t, entry) if entry else []
+    except (OSError, ValueError, LookupError, TypeError, AttributeError) as e:
+        warnings.append(f"{t['id']}: can't compare with templates.json: {e}")
+        return []
+
+
+def _release_warnings(template_id, version):
+    """Whether the template written, at version, differs from its release, as warnings."""
+    try:
+        changed = template_index.changed_since_release(template_id, version)
+        untagged = changed is None and version in template_index.released_versions(template_id)
+    except (Error, OSError, ValueError, LookupError, TypeError, AttributeError) as e:
+        return [f"{template_id}: can't compare with its release: {e}"]
+    if untagged:
+        return [f"{template_id} {version} is released but its tag isn't here to compare with (git fetch --tags)"]
+    if changed:
+        return [f"{template_id} {version} is released and its files changed: raise its version"]
+    return []
+
+
 def write_upload(template_id, data):
     """Writes the zip data as templates/<template_id>/ and returns {"id", "created", "problems"
     (what template_index finds wrong with it), "warnings", "ignored"}. Raises
@@ -163,25 +190,24 @@ def write_upload(template_id, data):
     folder = templates / template_id
     staged = templates / f".{template_id}.upload"
     backup = templates / f".{template_id}.replaced"
-    created = not folder.exists()
-    templates.mkdir(exist_ok=True)
-    for leftover in (staged, backup):
-        shutil.rmtree(leftover, ignore_errors=True)
+    problems: list[str] = []
+    warnings: list[str] = []
     try:
+        templates.mkdir(exist_ok=True)
+        if backup.exists() and not folder.exists():
+            # A push stopped in the middle of its swap: the backup is the only copy.
+            backup.replace(folder)
+        created = not folder.exists()
+        for leftover in (staged, backup):
+            shutil.rmtree(leftover, ignore_errors=True)
         _build(folder, staged, contents, config)
+        # Checked before the swap: a template that can't be read (a symlink kept) replaces nothing.
+        t = template_index.read_template(staged, problems=problems, template_id=template_id)
+        problems += _index_problems(t, warnings)
         _swap(folder, staged, backup)
     except OSError as e:
         raise Error(f"can't write {template_id}: {e}") from e
     finally:
         shutil.rmtree(staged, ignore_errors=True)
-    problems: list[str] = []
-    t = template_index.read_template(folder, strays=[], problems=problems)
-    warnings = []
-    try:
-        changed = template_index.changed_since_release(template_id, t["version"])
-    except Error as e:
-        warnings.append(f"{template_id}: can't compare with its release: {e}")
-        changed = False
-    if changed:
-        warnings.append(f"{template_id} {t['version']} is released and its files changed: raise its version")
+    warnings += _release_warnings(template_id, t["version"])
     return {"id": template_id, "created": created, "problems": problems, "warnings": warnings, "ignored": ignored}

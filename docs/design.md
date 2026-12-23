@@ -253,18 +253,19 @@ with `git diff`, commit and release as usual. Neither side runs git.
   `thumbnail.jpg`, `README.md`, nor the app's `imported.json` and `source.json`; the rest
   of the zip is listed as `ignored`. A zip with an absolute path, a `..` or a symlink is
   refused. An existing template is replaced: its `README.md` and other files stay, a
-  reference no longer named is removed, uncommitted changes are overwritten, and the name
+  reference no longer named is removed (one still named but not in the zip stays), uncommitted changes are overwritten, and the name
   in its `template.json` stays the repository's (a push is an update). The folder is built
-  beside the old one and swapped in, so a failed push leaves it as it was.
+  beside the old one, checked, then swapped in, so a failed push leaves it as it was.
 - The answer: `{"id", "created", "problems" (what `make validate` will say: written
   anyway, as the preview lists templates with problems), "warnings" (a released version
-  changed without a new one), "ignored"}`, or `{"error": "..."}` with 400 (bad id, zip that can't be read,
+  changed without a new one, or without its tag to compare with), "ignored"}`, or `{"error": "..."}` with 400 (bad id, zip that can't be read,
   `template.json` or `template.svg`, or no `Content-Length`), 403 (a request a web page could
   send), 404 (no such API), 405 (a PUT outside `/api/`), 413 (over 256 MiB, as the app's import)
   or 500 (anything else that failed while writing).
 - After each push the page is built again (`preview` and `controllers.json`) beside the
   served folder and swapped in before the answer; the released versions' thumbnails are
-  copied from the served folder rather than downloaded again. Pushes are written and built
+  copied from the served folder rather than downloaded again, and one that is missing is
+  tried only once. Pushes are written and built
   one at a time.
 - A web page must not be able to write into the repository through a server on 127.0.0.1:
   a request carrying an `Origin` header, a `Host` other than `127.0.0.1:<port>` or

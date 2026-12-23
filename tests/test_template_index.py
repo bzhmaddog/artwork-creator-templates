@@ -806,6 +806,42 @@ class UploadServerTest(RepoTestCase):
         self.assertIn("error", body)
         self.assertFalse((self.root / "templates/acme-new").exists())
 
+    def test_a_refused_push_still_sending_gets_its_answer(self):
+        # More than the socket buffers hold: the client is still sending when it is refused.
+        body = b"x" * (32 * 1024 * 1024)
+        with mock.patch.object(template_upload, "MAX_UPLOAD", 1024):
+            self.assertEqual(self.put("/api/upload/acme-new", body)[0], 413)
+        self.assertEqual(self.put("/api/upload/acme-new", body, {"Origin": "https://evil.example"})[0], 403)
+
+    def test_malformed_templates_do_not_stop_the_rebuild(self):
+        malformed: list[dict] = [
+            {"elements": ["outline"]},
+            {"elements": 3},
+            {"elements": [{"kind": [], "id": []}]},
+            {"page": {"size": ["A4"]}},
+            {"page": {"size": [1, 10000000]}},
+            {"page": []},
+        ]
+        for i, extra in enumerate(malformed):
+            with self.subTest(extra=extra):
+                pushed = io.BytesIO()
+                with zipfile.ZipFile(pushed, "w") as z:
+                    z.writestr("template.json", json.dumps(config(**extra)))
+                    z.writestr("template.svg", SVG)
+                status, body = self.put(f"/api/upload/acme-bad{i}", pushed.getvalue())
+                self.assertEqual(status, 200)
+                self.assertTrue(body["problems"])
+                self.assertEqual(body["warnings"], [])
+                self.assertIn(f"acme-bad{i}", self.preview_ids())
+
+    def test_a_push_does_not_retry_a_missing_thumbnail(self):
+        self.add_template(version="1.2")
+        self.indexed_thumbnail(FAKE_JPEG)
+        (self.out / "thumbnails/acme-pad-1.0.jpg").unlink(missing_ok=True)
+        with mock.patch.object(template_index, "download", side_effect=template_index.Error("offline")) as download:
+            template_index.rebuild_preview(self.out)
+        self.assertEqual(download.call_args.kwargs["attempts"], 1)
+
     def test_a_bad_zip_is_400_with_its_error(self):
         self.assertEqual(self.put("/api/upload/acme-new", b"not a zip")[0], 400)
         status, body = self.put("/api/upload/Not-An-Id", pushed_zip())
