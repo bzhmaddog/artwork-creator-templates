@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws a template's thumbnail, thumbnail.jpg: its page in white, the template's frame
 centered on it as the app places it, and each element's shapes in the element's color,
-holes first, the outline on top.
+holes first, the outline on top. Optional holes off by default aren't drawn.
 
   python3 scripts/thumbnail.py templates/<id> thumbnail.jpg
 
@@ -468,7 +468,8 @@ def page_mm(page: dict) -> tuple[float, float]:
 
 def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]], float, float]:
     """template.json, then each element's kind, color and outlines in mm on the template's
-    frame (in drawing order: holes first, the outline last), and the frame's size in mm."""
+    frame (in drawing order: holes first, the outline last; without the optional holes a new
+    project leaves out), and the frame's size in mm."""
     config = json.loads((folder / "template.json").read_text(encoding="utf-8"))
     svg = ET.parse(folder / "template.svg").getroot()
     base, width, height = frame(svg)
@@ -477,7 +478,7 @@ def elements(folder: Path) -> tuple[dict, list[tuple[str, str, list[Polyline]]],
     drawn = []
     for e in config.get("elements", []):
         group = groups.get(e.get("id"))
-        if group is None:
+        if group is None or (e.get("optional") is True and e.get("off_by_default") is True):
             continue
         # The transforms of its ancestors, from the root down, then its own.
         chain = [group]

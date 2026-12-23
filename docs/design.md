@@ -186,8 +186,8 @@ own.
 
 - The release draws it with `scripts/thumbnail.py` and ships it in the zip and on the
   release: the page in white (512 px wide), the template's frame centered on it as the app
-  places it, the holes then the outline in their elements' colors, 1.5 px lines. A
-  `thumbnail.jpg` in the folder is never used, so a hand-made image never ships.
+  places it, the holes then the outline in their elements' colors, 1.5 px lines, without
+  the optional holes that are off by default. A `thumbnail.jpg` in the folder is never used, so a hand-made image never ships.
 - The script reads the SVG as the app reads outlines: paths (every command), basic shapes,
   transforms, the viewBox and units. Text, images and fills are ignored.
 - CI draws every template's thumbnail too, as an artifact to look at before a release.
