@@ -3,11 +3,11 @@
   "vendor": "Cosmox",
   "model": "T16",
   "description": "Build from an official Cosmox pdf file (display cutout from a scan)",
-  "version": "1.2",
+  "version": "1.3",
   "source": {
     "name": "T16",
     "vendor": "Cosmox",
-    "version": "1.1"
+    "version": "1.2"
   },
   "page": {
     "size": "A4",
@@ -17,12 +17,12 @@
     {
       "kind": "outline",
       "id": "outline",
-      "name": "Trim line",
+      "name": "Outer edge",
       "color": "#ff00ff"
     },
     {
       "kind": "holes",
-      "id": "fastener-holes",
+      "id": "fasteners-holes",
       "name": "Fasteners holes",
       "color": "#ff8c00"
     },
@@ -62,17 +62,17 @@
       "value": 12.8
     },
     {
-      "name": "trimline_width",
+      "name": "outer_edge_width",
       "kind": "length",
       "value": 296.0
     },
     {
-      "name": "trimline_height",
+      "name": "outer_edge_height",
       "kind": "length",
       "value": 196.0
     },
     {
-      "name": "trimline_corner_radius",
+      "name": "outer_edge_corner_radius",
       "kind": "length",
       "value": 9.8
     },
@@ -94,145 +94,169 @@
   ],
   "bindings": {
     "display-1": {
-      "width": "display_width",
+      "corner_radius": "display_corner_radius",
       "height": "display_height",
-      "corner_radius": "display_corner_radius"
+      "width": "display_width"
     },
     "holes-28-0-mm-1": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-10": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-11": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-12": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-13": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-14": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-15": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-16": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-2": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-3": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-4": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-5": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-6": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-7": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-8": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-28-0-mm-9": {
-      "width": "action_button_diameter",
-      "height": "action_button_diameter"
+      "height": "action_button_diameter",
+      "width": "action_button_diameter"
     },
     "holes-3-6-mm-1": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-2": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-3": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-4": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-5": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-6": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-7": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-8": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-3-6-mm-9": {
-      "width": "screw_hole_diameter",
-      "height": "screw_hole_diameter"
+      "height": "screw_hole_diameter",
+      "width": "screw_hole_diameter"
     },
     "holes-7-0-mm-1": {
-      "width": "menu_button_diameter",
-      "height": "menu_button_diameter"
+      "height": "menu_button_diameter",
+      "width": "menu_button_diameter"
     },
     "holes-7-0-mm-2": {
-      "width": "menu_button_diameter",
-      "height": "menu_button_diameter"
+      "height": "menu_button_diameter",
+      "width": "menu_button_diameter"
     },
     "holes-7-0-mm-3": {
-      "width": "menu_button_diameter",
-      "height": "menu_button_diameter"
+      "height": "menu_button_diameter",
+      "width": "menu_button_diameter"
     },
     "holes-7-0-mm-4": {
-      "width": "menu_button_diameter",
-      "height": "menu_button_diameter"
+      "height": "menu_button_diameter",
+      "width": "menu_button_diameter"
     },
     "holes-7-0-mm-5": {
-      "width": "menu_button_diameter",
-      "height": "menu_button_diameter"
+      "height": "menu_button_diameter",
+      "width": "menu_button_diameter"
     },
     "outline-1": {
-      "width": "trimline_width",
-      "height": "trimline_height",
-      "corner_radius": "trimline_corner_radius"
+      "corner_radius": "outer_edge_corner_radius",
+      "height": "outer_edge_height",
+      "width": "outer_edge_width"
     }
   },
+  "shape_names": {
+    "display-1": "Display",
+    "holes-28-0-mm-1": "GPIO_5",
+    "holes-28-0-mm-10": "GPIO_27",
+    "holes-28-0-mm-11": "GPIO_12",
+    "holes-28-0-mm-12": "GPIO_26",
+    "holes-28-0-mm-13": "GPIO_4",
+    "holes-28-0-mm-14": "GPIO_8",
+    "holes-28-0-mm-15": "GPIO_9",
+    "holes-28-0-mm-16": "GPIO_19",
+    "holes-28-0-mm-2": "GPIO_3",
+    "holes-28-0-mm-3": "GPIO_11",
+    "holes-28-0-mm-4": "GPIO_2",
+    "holes-28-0-mm-5": "GPIO_13",
+    "holes-28-0-mm-6": "GPIO_10",
+    "holes-28-0-mm-7": "GPIO_7",
+    "holes-28-0-mm-8": "GPIO_18",
+    "holes-28-0-mm-9": "GPIO_6",
+    "holes-7-0-mm-1": "GPIO_17",
+    "holes-7-0-mm-2": "GPIO_14",
+    "holes-7-0-mm-3": "GPIO_20",
+    "holes-7-0-mm-4": "GPIO_21",
+    "holes-7-0-mm-5": "GPIO_16"
+  },
   "bindings_origin": [
-    0.5000158,
-    7.9999995
+    0.5,
+    7.0000076
   ],
   "reference": {
     "file": "reference.pdf",
     "center": [
-      148.06349,
-      96.97882
+      148.06345,
+      97.9788
     ],
     "size": [
       215.9,
