@@ -1,45 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="296mm" height="196mm" viewBox="0 0 296 196">
   <g id="display" inkscape:groupmode="layer" inkscape:label="Display" fill="none" stroke="#fffd00" stroke-width="0.3">
-    <path id="display-1" d="M 41.6097 9.7089 L 62.6097 9.7089 A 1.5 1.5 0 0 1 64.1097 11.2089 L 64.1097 21.0089 A 1.5 1.5 0 0 1 62.6097 22.5089 L 41.6097 22.5089 A 1.5 1.5 0 0 1 40.1097 21.0089 L 40.1097 11.2089 A 1.5 1.5 0 0 1 41.6097 9.7089 Z"/>
+    <path id="display-1" d="M 41.6097 10.7089 L 62.6097 10.7089 A 1.5 1.5 0 0 1 64.1097 12.2089 L 64.1097 22.0089 A 1.5 1.5 0 0 1 62.6097 23.5089 L 41.6097 23.5089 A 1.5 1.5 0 0 1 40.1097 22.0089 L 40.1097 12.2089 A 1.5 1.5 0 0 1 41.6097 10.7089 Z"/>
   </g>
   <g id="action-buttons" inkscape:groupmode="layer" inkscape:label="Action buttons" fill="none" stroke="#00aaff" stroke-width="0.3">
-    <circle id="holes-28-0-mm-1" cx="54.0546" cy="59.4454" r="14"/>
-    <circle id="holes-28-0-mm-2" cx="86.8615" cy="60.1242" r="14"/>
-    <circle id="holes-28-0-mm-3" cx="176.6237" cy="47.2195" r="14"/>
-    <circle id="holes-28-0-mm-4" cx="131.7856" cy="132.9742" r="14"/>
-    <circle id="holes-28-0-mm-5" cx="242.023" cy="51.2066" r="14"/>
-    <circle id="holes-28-0-mm-6" cx="146.5275" cy="60.2173" r="14"/>
-    <circle id="holes-28-0-mm-7" cx="173.6914" cy="79.7612" r="14"/>
-    <circle id="holes-28-0-mm-8" cx="150.3714" cy="27.4513" r="14"/>
-    <circle id="holes-28-0-mm-9" cx="143.7688" cy="92.8422" r="14"/>
-    <circle id="holes-28-0-mm-10" cx="94.1132" cy="28.5611" r="14"/>
-    <circle id="holes-28-0-mm-11" cx="209.4687" cy="47.9639" r="14"/>
-    <circle id="holes-28-0-mm-12" cx="100.2487" cy="124.5449" r="14"/>
-    <circle id="holes-28-0-mm-13" cx="116.5047" cy="73.6461" r="14"/>
-    <circle id="holes-28-0-mm-14" cx="206.4764" cy="80.4526" r="14"/>
-    <circle id="holes-28-0-mm-15" cx="239.0731" cy="83.8294" r="14"/>
-    <circle id="holes-28-0-mm-16" cx="170.1262" cy="112.2802" r="14"/>
+    <circle id="holes-28-0-mm-1" cx="54.0546" cy="60.4454" r="14"/>
+    <circle id="holes-28-0-mm-2" cx="86.8615" cy="61.1242" r="14"/>
+    <circle id="holes-28-0-mm-3" cx="176.6237" cy="48.2195" r="14"/>
+    <circle id="holes-28-0-mm-4" cx="131.7856" cy="133.9742" r="14"/>
+    <circle id="holes-28-0-mm-5" cx="242.023" cy="52.2066" r="14"/>
+    <circle id="holes-28-0-mm-6" cx="146.5275" cy="61.2173" r="14"/>
+    <circle id="holes-28-0-mm-7" cx="173.6914" cy="80.7612" r="14"/>
+    <circle id="holes-28-0-mm-8" cx="150.3714" cy="28.4513" r="14"/>
+    <circle id="holes-28-0-mm-9" cx="143.7688" cy="93.8422" r="14"/>
+    <circle id="holes-28-0-mm-10" cx="94.1132" cy="29.5611" r="14"/>
+    <circle id="holes-28-0-mm-11" cx="209.4687" cy="48.9639" r="14"/>
+    <circle id="holes-28-0-mm-12" cx="100.2487" cy="125.5449" r="14"/>
+    <circle id="holes-28-0-mm-13" cx="116.5047" cy="74.6461" r="14"/>
+    <circle id="holes-28-0-mm-14" cx="206.4764" cy="81.4526" r="14"/>
+    <circle id="holes-28-0-mm-15" cx="239.0731" cy="84.8294" r="14"/>
+    <circle id="holes-28-0-mm-16" cx="170.1262" cy="113.2802" r="14"/>
   </g>
   <g id="menu-buttons" inkscape:groupmode="layer" inkscape:label="Menu buttons" fill="none" stroke="#ff8c00" stroke-width="0.3">
-    <circle id="holes-7-0-mm-1" cx="269.9381" cy="9.0253" r="3.5"/>
-    <circle id="holes-7-0-mm-2" cx="26.0104" cy="9.0253" r="3.5"/>
-    <circle id="holes-7-0-mm-3" cx="235.9354" cy="9.0253" r="3.5"/>
-    <circle id="holes-7-0-mm-4" cx="218.9461" cy="9.0253" r="3.5"/>
-    <circle id="holes-7-0-mm-5" cx="252.9428" cy="9.0253" r="3.5"/>
+    <circle id="holes-7-0-mm-1" cx="269.9381" cy="10.0253" r="3.5"/>
+    <circle id="holes-7-0-mm-2" cx="26.0104" cy="10.0253" r="3.5"/>
+    <circle id="holes-7-0-mm-3" cx="235.9354" cy="10.0253" r="3.5"/>
+    <circle id="holes-7-0-mm-4" cx="218.9461" cy="10.0253" r="3.5"/>
+    <circle id="holes-7-0-mm-5" cx="252.9428" cy="10.0253" r="3.5"/>
   </g>
-  <g id="fastener-holes" inkscape:groupmode="layer" inkscape:label="Fasteners holes" fill="none" stroke="#ff8c00" stroke-width="0.3">
-    <circle id="holes-3-6-mm-1" cx="148.0063" cy="185.0004" r="1.8"/>
-    <circle id="holes-3-6-mm-2" cx="128.0081" cy="9.0208" r="1.8"/>
-    <circle id="holes-3-6-mm-3" cx="10.0356" cy="9.0314" r="1.8"/>
-    <circle id="holes-3-6-mm-4" cx="286.0067" cy="9.0313" r="1.8"/>
-    <circle id="holes-3-6-mm-5" cx="286.0067" cy="97" r="1.8"/>
-    <circle id="holes-3-6-mm-6" cx="10.0356" cy="97" r="1.8"/>
-    <circle id="holes-3-6-mm-7" cx="10.0356" cy="185.011" r="1.8"/>
-    <circle id="holes-3-6-mm-8" cx="286.0067" cy="185.011" r="1.8"/>
-    <circle id="holes-3-6-mm-9" cx="167.9814" cy="9.0315" r="1.8"/>
+  <g id="fasteners-holes" inkscape:groupmode="layer" inkscape:label="Fasteners holes" fill="none" stroke="#ff8c00" stroke-width="0.3">
+    <circle id="holes-3-6-mm-1" cx="148.0063" cy="186.0004" r="1.8"/>
+    <circle id="holes-3-6-mm-2" cx="128.0081" cy="10.0208" r="1.8"/>
+    <circle id="holes-3-6-mm-3" cx="10.0356" cy="10.0314" r="1.8"/>
+    <circle id="holes-3-6-mm-4" cx="286.0067" cy="10.0313" r="1.8"/>
+    <circle id="holes-3-6-mm-5" cx="286.0067" cy="98" r="1.8"/>
+    <circle id="holes-3-6-mm-6" cx="10.0356" cy="98" r="1.8"/>
+    <circle id="holes-3-6-mm-7" cx="10.0356" cy="186.011" r="1.8"/>
+    <circle id="holes-3-6-mm-8" cx="286.0067" cy="186.011" r="1.8"/>
+    <circle id="holes-3-6-mm-9" cx="167.9814" cy="10.0315" r="1.8"/>
   </g>
-  <g id="outline" inkscape:groupmode="layer" inkscape:label="Trim line" fill="none" stroke="#ff00ff" stroke-width="0.3">
+  <g id="outline" inkscape:groupmode="layer" inkscape:label="Outer edge" fill="none" stroke="#ff00ff" stroke-width="0.3">
     <path id="outline-1" d="M 9.8 0 L 286.2 0 A 9.8 9.8 0 0 1 296 9.8 L 296 186.2 A 9.8 9.8 0 0 1 286.2 196 L 9.8 196 A 9.8 9.8 0 0 1 0 186.2 L 0 9.8 A 9.8 9.8 0 0 1 9.8 0 Z"/>
   </g>
 </svg>
