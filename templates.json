@@ -8,8 +8,23 @@
       "vendor": "Cosmox",
       "model": "T16",
       "description": "Build from an official Cosmox pdf file (display cutout from a scan)",
-      "latest": "1.2",
+      "latest": "1.3",
       "versions": [
+        {
+          "version": "1.3",
+          "released": "2026-12-27",
+          "changes": "Fix the holes and display being 1 mm too high relative to the outline since 1.2, and name the buttons by GPIO",
+          "thumbnail": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.3/thumbnail.jpg",
+            "sha256": "51fbae2db60905c97ef6b903f123d3ae6d617eea6246375144357f99075ba522",
+            "size": 29186
+          },
+          "file": {
+            "url": "https://github.com/bzhmaddog/artwork-creator-templates/releases/download/cosmox-t16-1.3/cosmox-t16.zip",
+            "sha256": "d9decca7ce0c41ccb8ffb2e3103227d828faf2948bb6b484f5d21308dd27407a",
+            "size": 33708
+          }
+        },
         {
           "version": "1.2",
           "released": "2026-12-15",
